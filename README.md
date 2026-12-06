@@ -5,10 +5,21 @@
 
 > **構築中**：現在、開発環境と枠組みの土台を作っています。
 
+## 環境構築
+
+開発は Dev Container の中で行います。Docker と devcontainer CLI を用意し、リポジトリのフォルダで次を実行します。
+
+```bash
+devcontainer up --workspace-folder .
+```
+
+詳しい手順（Windows・Mac、初回の設定、エディタの接続）は [環境構築](docs/guides/setup.md) にあります。
+
 ## ディレクトリ構成
 
 | ディレクトリ | 役割 |
 |---|---|
+| `.devcontainer/` | 開発環境（Dev Container）の定義 |
 | `docs/` | 仕様書（`specs/`）、設計判断の記録（`adr/`）、ガイド（`guides/`） |
 | `.claude/` | Claude Code の設定とルール |
 | `.github/` | GitHub の設定（PR テンプレートなど） |
