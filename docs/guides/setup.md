@@ -140,6 +140,14 @@ git のグローバルの設定（名前、メールアドレス、`gh auth setu
 
 [Orca から SSH でつなぐ](orca-ssh.md) の手順で行う。
 
+## FastAPI の公式スキル
+
+`.claude/skills/fastapi` は、`apps/api/.venv` の中の FastAPI に入っている公式スキル（`uvx library-skills` で入れるもの）へのリンク。FastAPI の版を上げると、スキルもその版のものになる。
+
+`.venv` がない間（clone した直後や、Orca の作業ツリーで `uv sync` する前。#22）は、リンク先がないのでスキルは使えない。このとき Claude Code はエラーも警告も出さず、スキルの一覧に出ないだけ（確かめた）。`uv sync --project apps/api` の後に起動し直すと使える。
+
+`uvx library-skills` は `apps/api` をプロジェクトの根として扱い、リンクを `apps/api/.claude/skills` に作る。ここは Claude Code を `apps/api` で起動したときにしか読まれない（Orca はリポジトリの根で開く）ため、リンクはリポジトリの根の `.claude/skills` に手で置いている。
+
 ## 5. 動作を確かめる
 
 ```bash
