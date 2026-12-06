@@ -1,4 +1,4 @@
-# prek で実行する。言語ごとのフック（Ruff、ESLint・Prettier）は api・web を追加するときに足す
+# prek で実行する。言語ごとのフック（ESLint・Prettier）は web を追加するときに足す
 # rev はタグを付け替えられても変わらないよう、コミットの SHA で固定する。版は「# frozen:」のコメントに書く
 default_install_hook_types: [pre-commit, commit-msg]
 # stages を書かないフックは、コミット前だけに動かす（commit-msg のときに重ねて動かさない）
@@ -32,3 +32,19 @@ repos:
     hooks:
       # --strict を付けない。fixup!・squash!（git commit --fixup）とマージのメッセージを通すため
       - id: conventional-pre-commit
+
+  # Ruff の版は apps/api/uv.lock の1か所にするため、ruff-pre-commit ではなく uv から動かす
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff (lint)
+        entry: uv run --locked --project apps/api ruff check --fix --force-exclude
+        language: system
+        types: [python]
+        files: ^apps/api/
+      - id: ruff-format
+        name: Ruff (format)
+        entry: uv run --locked --project apps/api ruff format --force-exclude
+        language: system
+        types: [python]
+        files: ^apps/api/
