@@ -13,6 +13,8 @@ dependencies = [
 
 [tool.uv]
 package = false
+# ランナーなどに入っている Python ではなく、uv が入れた Python だけを使う（パッチの版をそろえるため）
+python-preference = "only-managed"
 
 [dependency-groups]
 dev = [
