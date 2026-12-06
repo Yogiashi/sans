@@ -67,3 +67,9 @@ filterwarnings = ["error"]
 
 [tool.fastapi]
 entrypoint = "app.main:app"
+
+[tool.alembic]
+script_location = "%(here)s/migrations"
+prepend_sys_path = ["."]
+# ファイル名を日時から始め、作った順に並ぶようにする
+file_template = "%%(year)d%%(month).2d%%(day).2d_%%(hour).2d%%(minute).2d-%%(rev)s_%%(slug)s"
