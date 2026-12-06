@@ -15,7 +15,7 @@ devcontainer up --workspace-folder .
 
 詳しい手順（Windows・Mac、初回の設定、エディタの接続）は [環境構築](docs/guides/setup.md) にあります。
 
-コンテナを作ると、コミット前のチェック（[prek](https://github.com/j178/prek) で実行。設定は `.pre-commit-config.yaml`）が自動で有効になり、API の依存も入ります。
+コンテナを作ると、コミット前のチェック（[prek](https://github.com/j178/prek) で実行。設定は `.pre-commit-config.yaml`）が自動で有効になり、API・Web の依存と E2E 用のブラウザも入ります。
 
 ## 技術スタック
 
@@ -24,12 +24,17 @@ devcontainer up --workspace-folder .
 | API | Python、FastAPI、SQLAlchemy（非同期）、Alembic、uv |
 | DB | PostgreSQL |
 | API のチェック | Ruff、ty、import-linter、pytest |
+| Web | React（React Compiler）、TypeScript、Vite、TanStack Router・Query、Tailwind CSS、shadcn/ui |
+| Web のチェック | ESLint、Prettier、Vitest、React Testing Library、MSW |
+| E2E | Playwright（Chromium・WebKit） |
 
 ## ディレクトリ構成
 
 | ディレクトリ | 役割 |
 |---|---|
 | `apps/api/` | API（FastAPI）。機能ごとのフォルダの決まりは [ADR-0005](docs/adr/0005-api-feature-layers.md) |
+| `apps/web/` | Web の画面（React の SPA） |
+| `e2e/` | E2E テスト（Playwright） |
 | `.devcontainer/` | 開発環境（Dev Container）の定義 |
 | `docs/` | 仕様書（`specs/`）、設計判断の記録（`adr/`）、ガイド（`guides/`） |
 | `.claude/` | Claude Code の設定とルール |
