@@ -26,6 +26,7 @@
     "source=sans-gh-config-${devcontainerId},target=/home/vscode/.config/gh,type=volume",
     "source=sans-ssh-${devcontainerId},target=/home/vscode/.ssh,type=volume",
     "source=sans-ssh-hostkeys-${devcontainerId},target=/etc/ssh/hostkeys,type=volume",
+    "source=sans-machine-id-${devcontainerId},target=/var/lib/sans-machine-id,type=volume",
     "source=sans-uv-cache-${devcontainerId},target=/home/vscode/.cache/uv,type=volume",
     "source=sans-prek-cache-${devcontainerId},target=/home/vscode/.cache/prek,type=volume",
     "source=sans-git-config-${devcontainerId},target=/home/vscode/.config/git,type=volume",
