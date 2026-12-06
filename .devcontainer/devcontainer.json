@@ -6,6 +6,7 @@
   "workspaceFolder": "/workspaces/sans",
   "remoteUser": "vscode",
   "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {},
     "ghcr.io/devcontainers/features/terraform:1": {
       "version": "1.17.3",
       "tflint": "none",
@@ -23,6 +24,8 @@
   "mounts": [
     "source=sans-claude-config-${devcontainerId},target=/home/vscode/.claude,type=volume",
     "source=sans-gh-config-${devcontainerId},target=/home/vscode/.config/gh,type=volume",
+    "source=sans-ssh-${devcontainerId},target=/home/vscode/.ssh,type=volume",
+    "source=sans-ssh-hostkeys-${devcontainerId},target=/etc/ssh/hostkeys,type=volume",
     "source=sans-uv-cache-${devcontainerId},target=/home/vscode/.cache/uv,type=volume",
     "source=sans-git-config-${devcontainerId},target=/home/vscode/.config/git,type=volume",
     "source=sans-node-modules-${devcontainerId},target=${containerWorkspaceFolder}/node_modules,type=volume"
@@ -32,5 +35,6 @@
     "GIT_CONFIG_GLOBAL": "/home/vscode/.config/git/config",
     "pnpm_config_store_dir": "${containerWorkspaceFolder}/node_modules/.pnpm-store"
   },
-  "postCreateCommand": "bash .devcontainer/post-create.sh"
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postStartCommand": "bash .devcontainer/post-start.sh"
 }
