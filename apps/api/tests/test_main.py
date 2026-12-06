@@ -40,3 +40,10 @@ def test_docs_are_disabled_when_not_configured(
     response = TestClient(create_app(settings)).get("/openapi.json")
 
     assert response.status_code == 404
+
+
+def test_operation_ids_are_function_names() -> None:
+    # 生成する API クライアントの関数名になるため（scripts/export_openapi.py）
+    schema = create_app().openapi()
+
+    assert schema["paths"]["/api/v1/health"]["get"]["operationId"] == "get_health"
