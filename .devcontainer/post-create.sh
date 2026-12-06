@@ -11,6 +11,7 @@ sudo chown vscode:vscode node_modules
 touch "${HOME}/.config/git/config"
 
 uv python install
+uv sync --project apps/api --locked
 
 # Feature が入れた Node は、pnpm と Claude Code を入れるためだけに使う。
 # プロジェクトの Node は package.json の devEngines.runtime の版を pnpm が入れる
