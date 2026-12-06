@@ -1,10 +1,11 @@
+// E2E（e2e/tests）の設定。ルートで -c なしの playwright test を動かしても、Vitest のテストを読まないようにルートに置く
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4173;
 const isCI = !!process.env.CI;
 
 export default defineConfig({
-  testDir: "./tests",
+  testDir: "./e2e/tests",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,

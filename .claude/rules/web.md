@@ -3,6 +3,7 @@ paths:
   - "apps/web/**"
   - "e2e/**"
   - "eslint.config.ts"
+  - "playwright.config.ts"
 ---
 
 # web（React）と E2E
@@ -13,6 +14,7 @@ paths:
 - `src/lib/utils.ts`（shadcn/ui の `cn()`）は、「`utils/` を作らない」の例外。このルールは api のもので、shadcn/ui の CLI がこの場所を前提にしているため。ほかの処理をここに足さない
 - 通信は、テストでは MSW（`src/mocks/handlers.ts`）で差し替える。モックしていない通信はテストを失敗させる
 - E2E（`e2e/`）は、ビルドしたものを配信して Chromium（デスクトップ）と WebKit（iPhone の画面）で確かめる。実行は `pnpm e2e`
+- Playwright の設定はルートの `playwright.config.ts`（`testDir` は `e2e/tests`）。Playwright CLI のスキルはルートで `npx playwright test` を動かすため、`e2e/` に移さない（移すと Vitest のテストまで読み込む）
 
 ## TypeScript の版
 - 型チェック（`pnpm --filter @sans/web typecheck`）は `apps/web` の TypeScript 7
@@ -32,7 +34,7 @@ paths:
 上限に当たったら、上限を上げたり規則を外したりせず、関数・ファイルを分ける。api の300行の警告は、ESLint の1つの規則で警告と失敗の2段にできないため、web にはない（まとめるかは #27）。
 
 ## ESLint の規則
-設定は `eslint.config.ts`（apps/web と e2e）。
+設定は `eslint.config.ts`（apps/web と e2e、ルートの `playwright.config.ts`）。
 
 | 規則 | 理由 |
 |---|---|
@@ -51,5 +53,5 @@ paths:
 規則を外すときは、`eslint.config.ts` に理由を書いて範囲を絞って外す。
 
 ## Prettier
-- 対象は `apps/web`・`e2e` と `eslint.config.ts` だけ。`docs/` などの Markdown は、日本語の表が書き換わるため整形しない
+- 対象は `apps/web`・`e2e` と `eslint.config.ts`・`playwright.config.ts` だけ。`docs/` などの Markdown は、日本語の表が書き換わるため整形しない
 - 設定は既定のまま。対象から外すファイルは `.prettierignore`
