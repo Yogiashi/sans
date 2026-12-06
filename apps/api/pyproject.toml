@@ -73,3 +73,35 @@ script_location = "%(here)s/migrations"
 prepend_sys_path = ["."]
 # ファイル名を日時から始め、作った順に並ぶようにする
 file_template = "%%(year)d%%(month).2d%%(day).2d_%%(hour).2d%%(minute).2d-%%(rev)s_%%(slug)s"
+
+# 層の依存の向き。理由は ADR-0005、機能を足すときの手順は .claude/rules/api.md
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "機能の中では router → service → repository の向きにだけ import する"
+type = "layers"
+containers = ["app.features.*"]
+# 括弧は「その層がない機能もある」の意味
+layers = ["(router)", "(service)", "(repository)"]
+
+[[tool.importlinter.contracts]]
+name = "router から repository を直接 import しない（service を通す）"
+type = "forbidden"
+source_modules = ["app.features.*.router"]
+forbidden_modules = ["app.features.*.repository"]
+
+[[tool.importlinter.contracts]]
+name = "core は機能を import しない（技術的な共通処理だけを置く）"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = ["app.features"]
+
+# repository を持つ機能を足したら、その機能の repository を同じ機能の service だけが
+# import できるようにする契約を足す（ワイルドカードでは「同じ機能だけ」を書けないため）。
+# 足し忘れを自動で確かめる方法は #24 で検討する
+# [[tool.importlinter.contracts]]
+# name = "<機能> の repository は <機能> の service だけが import する"
+# type = "protected"
+# protected_modules = ["app.features.<機能>.repository"]
+# allowed_importers = ["app.features.<機能>.service"]
