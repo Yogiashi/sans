@@ -6,15 +6,20 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "node ./node_modules/typescript7/bin/tsc -b"
+    "typecheck": "node ./node_modules/typescript7/bin/tsc -b",
+    "routes:generate": "tsr generate"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.5",
+    "@tanstack/react-router": "^1.170.46",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@babel/core": "^8.1.5",
     "@rolldown/plugin-babel": "^0.3.2",
+    "@tanstack/router-cli": "^1.168.1",
+    "@tanstack/router-plugin": "^1.170.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
