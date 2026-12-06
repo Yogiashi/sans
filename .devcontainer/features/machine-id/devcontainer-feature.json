@@ -1,0 +1,7 @@
+{
+  "id": "machine-id",
+  "version": "1.0.0",
+  "name": "machine-id をボリュームに保存する",
+  "description": "/etc/machine-id を名前付きボリュームの中の値へのリンクにする。SSH サーバーより先に動かすため、Feature の entrypoint で行う（#17）",
+  "entrypoint": "/usr/local/share/sans-machine-id-init.sh"
+}

@@ -6,8 +6,9 @@ cd "$(dirname "$0")/.."
 # 名前付きボリュームをワークスペースの中にマウントすると root の所有で作られるため
 sudo chown vscode:vscode node_modules
 
-# git のグローバルの設定は GIT_CONFIG_GLOBAL で名前付きボリュームの中に固定している。読み取りでエラーにならないよう空のファイルを作る
-touch "${GIT_CONFIG_GLOBAL}"
+# git のグローバルの設定は、git が標準で読む ~/.config/git/config（名前付きボリューム）に置く。
+# ~/.gitconfig がなくこのファイルがあれば、git config --global はこのファイルに書く
+touch "${HOME}/.config/git/config"
 
 uv python install
 

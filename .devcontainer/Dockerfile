@@ -22,4 +22,9 @@ RUN install -d -o vscode -g vscode \
         /home/vscode/.cache/uv \
         /home/vscode/.cache/prek \
     && install -d -m 700 -o vscode -g vscode /home/vscode/.ssh /home/vscode/.orca /home/vscode/.orca-remote \
-    && install -d -m 755 /etc/ssh/hostkeys
+    && install -d -m 755 /etc/ssh/hostkeys /var/lib/sans-machine-id
+
+# Claude Code は ~/.claude.json にアカウントやプロジェクトの設定を書く。ホームの直下はボリュームの外なので、
+# ボリュームの中のファイルへのリンクにする。環境変数（CLAUDE_CONFIG_DIR）は SSH から起動したプロセスに渡らないため使わない（#20）
+RUN ln -s /home/vscode/.claude/.claude.json /home/vscode/.claude.json \
+    && chown -h vscode:vscode /home/vscode/.claude.json
