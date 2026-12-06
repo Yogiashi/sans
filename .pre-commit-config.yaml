@@ -1,4 +1,4 @@
-# prek で実行する。言語ごとのフック（ESLint・Prettier）は web を追加するときに足す
+# prek で実行する
 # rev はタグを付け替えられても変わらないよう、コミットの SHA で固定する。版は「# frozen:」のコメントに書く
 default_install_hook_types: [pre-commit, commit-msg]
 # stages を書かないフックは、コミット前だけに動かす（commit-msg のときに重ねて動かさない）
@@ -48,3 +48,18 @@ repos:
         language: system
         types: [python]
         files: ^apps/api/
+
+  # ESLint・Prettier の版は pnpm-lock.yaml の1か所にするため、pnpm から動かす。対象は変更したファイルだけ
+  - repo: local
+    hooks:
+      - id: eslint
+        name: ESLint
+        # 対象から外したファイル（生成物など）を渡しても警告にしない
+        entry: pnpm exec eslint --fix --no-warn-ignored
+        language: system
+        files: ^(apps/web|e2e)/.*\.(ts|tsx)$
+      - id: prettier
+        name: Prettier
+        entry: pnpm exec prettier --write --ignore-unknown
+        language: system
+        files: ^(apps/web/|e2e/|eslint\.config\.ts$)
