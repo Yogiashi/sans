@@ -140,6 +140,14 @@ git のグローバルの設定（名前、メールアドレス、`gh auth setu
 
 [Orca から SSH でつなぐ](orca-ssh.md) の手順で行う。
 
+### 4.4 API のローカルの設定を作る
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+値は compose.yaml の DB（ローカル専用）に合わせてある。設定の項目は `apps/api/app/core/config.py` の `Settings` が正本。
+
 ## FastAPI の公式スキル
 
 `.claude/skills/fastapi` は、`apps/api/.venv` の中の FastAPI に入っている公式スキル（`uvx library-skills` で入れるもの）へのリンク。FastAPI の版を上げると、スキルもその版のものになる。
@@ -153,6 +161,14 @@ git のグローバルの設定（名前、メールアドレス、`gh auth setu
 ```bash
 devcontainer exec --workspace-folder . bash -c 'uv run --no-project python --version && pnpm exec node --version && pnpm --version && claude --version'
 devcontainer exec --workspace-folder . bash -c 'timeout 3 bash -c "</dev/tcp/db/5432" && echo "DB に接続できる"'
+```
+
+API（4.4 の後）：
+
+```bash
+cd apps/api
+uv run pytest -n auto      # DB を使うテストも含む
+uv run fastapi dev         # http://localhost:8000/api/v1/health と /docs
 ```
 
 ## Node.js が2つ入っている理由
