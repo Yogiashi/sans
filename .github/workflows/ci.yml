@@ -114,6 +114,12 @@ jobs:
       - run: uv run python scripts/check_file_lines.py
       - run: uv run pytest -n auto --durations=10
 
+      # コミットされた OpenAPI の定義が、今のスキーマから書き出したものと同じかを確かめる（ADR-0006）
+      - name: Check exported OpenAPI
+        run: |
+          uv run python -m scripts.export_openapi
+          git diff --exit-code -- ../../packages/api-client/openapi.json
+
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
@@ -141,6 +147,19 @@ jobs:
         run: |
           pnpm --filter @sans/web routes:generate
           git diff --exit-code -- apps/web/src/routeTree.gen.ts
+
+      # コミットされた API クライアントが、openapi.json から生成し直したものと同じかを確かめる（ADR-0006）。
+      # 新しく生成されたファイルも見つけるため、git diff ではなく git status で確かめる
+      - name: Check generated API client
+        run: |
+          pnpm --filter @sans/api-client generate
+          changed="$(git status --porcelain -- packages/api-client)"
+          if [ -n "${changed}" ]; then
+            echo "${changed}"
+            echo "::error::API クライアントが openapi.json と食い違っている。pnpm api-client:generate を動かしてコミットする"
+            exit 1
+          fi
+      - run: pnpm --filter @sans/api-client typecheck
 
   e2e:
     needs: changes

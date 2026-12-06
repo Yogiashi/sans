@@ -51,7 +51,8 @@ if matches "${common}"; then
   write_all
   exit 0
 fi
-if matches '^(apps/api/|\.python-version$|\.devcontainer/Dockerfile$)'; then api=true; fi
+# openapi.json を手で直したときも、api のジョブで書き出したものと比べる
+if matches '^(apps/api/|packages/api-client/openapi\.json$|\.python-version$|\.devcontainer/Dockerfile$)'; then api=true; fi
 # web が変われば E2E の結果も変わり、e2e のファイルの lint は web のジョブで動くため、同じ条件にする
 if matches "${web}"; then
   web_changed=true
