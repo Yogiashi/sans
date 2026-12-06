@@ -1,0 +1,24 @@
+FROM mcr.microsoft.com/devcontainers/base:trixie
+
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
+
+# Orca のリモートのターミナル（node-pty）は、Linux ではソースからビルドされるため C++ コンパイラが要る
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY sshd_config.d/sans.conf /etc/ssh/sshd_config.d/sans.conf
+
+# 名前付きボリュームは、初回にマウント先のフォルダの所有者を引き継ぐ。先に vscode の所有で作っておく
+RUN install -d -o vscode -g vscode \
+        /home/vscode/.config \
+        /home/vscode/.cache \
+        /home/vscode/.local \
+        /home/vscode/.local/share \
+        /home/vscode/.claude \
+        /home/vscode/.config/gh \
+        /home/vscode/.config/git \
+        /home/vscode/orca \
+        /home/vscode/.cache/uv \
+    && install -d -m 700 -o vscode -g vscode /home/vscode/.ssh /home/vscode/.orca /home/vscode/.orca-remote \
+    && install -d -m 755 /etc/ssh/hostkeys

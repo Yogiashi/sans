@@ -1,0 +1,19 @@
+include:
+  - ../compose.yaml
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sleep infinity
+    # PID 1 の sleep は終了した子プロセスを回収しないため、init を入れる（sshd の再起動で残るプロセスを片付ける）
+    init: true
+    volumes:
+      - ..:/workspaces/sans:cached
+    ports:
+      # Orca の SSH 用。LAN から届かないよう、PC の中（127.0.0.1）にだけ公開する
+      - "127.0.0.1:2222:2222"
+    depends_on:
+      db:
+        condition: service_healthy
