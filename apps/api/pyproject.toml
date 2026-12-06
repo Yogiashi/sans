@@ -62,3 +62,8 @@ max-statements = 50
 [tool.pytest]
 testpaths = ["tests"]
 addopts = ["--strict-markers"]
+# 非推奨の警告を見逃さないよう、警告はエラーにする
+filterwarnings = ["error"]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
