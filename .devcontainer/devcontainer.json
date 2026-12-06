@@ -1,0 +1,36 @@
+{
+  "name": "sans",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "runServices": ["dev", "db"],
+  "workspaceFolder": "/workspaces/sans",
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/terraform:1": {
+      "version": "1.17.3",
+      "tflint": "none",
+      "terragrunt": "none"
+    },
+    "ghcr.io/devcontainers/features/azure-cli:1": {
+      "version": "2.94.0"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts",
+      "pnpmVersion": "none"
+    },
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  "mounts": [
+    "source=sans-claude-config-${devcontainerId},target=/home/vscode/.claude,type=volume",
+    "source=sans-gh-config-${devcontainerId},target=/home/vscode/.config/gh,type=volume",
+    "source=sans-uv-cache-${devcontainerId},target=/home/vscode/.cache/uv,type=volume",
+    "source=sans-git-config-${devcontainerId},target=/home/vscode/.config/git,type=volume",
+    "source=sans-node-modules-${devcontainerId},target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "GIT_CONFIG_GLOBAL": "/home/vscode/.config/git/config",
+    "pnpm_config_store_dir": "${containerWorkspaceFolder}/node_modules/.pnpm-store"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
+}
