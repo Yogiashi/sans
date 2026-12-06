@@ -9,5 +9,10 @@
       "onFail": "download"
     }
   },
-  "devDependencies": {}
+  "scripts": {
+    "prepare": "prek install"
+  },
+  "devDependencies": {
+    "@j178/prek": "0.6.0"
+  }
 }

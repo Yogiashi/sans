@@ -1,0 +1,34 @@
+# prek で実行する。言語ごとのフック（Ruff、ESLint・Prettier）は api・web を追加するときに足す
+# rev はタグを付け替えられても変わらないよう、コミットの SHA で固定する。版は「# frozen:」のコメントに書く
+default_install_hook_types: [pre-commit, commit-msg]
+# stages を書かないフックは、コミット前だけに動かす（commit-msg のときに重ねて動かさない）
+default_stages: [pre-commit]
+
+repos:
+  - repo: builtin
+    hooks:
+      - id: check-added-large-files
+      - id: check-yaml
+      - id: check-json
+      - id: no-commit-to-branch
+        args: [--branch, main]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
+    hooks:
+      # コミット前：ステージした変更だけを調べる
+      - id: gitleaks
+        stages: [pre-commit]
+      # CI 用：リポジトリの全履歴を調べる。Gitleaks の版を上の rev の1か所にするため、同じフックを別名で使う
+      - id: gitleaks
+        alias: gitleaks-full
+        name: Detect hardcoded secrets (all history)
+        entry: gitleaks git --redact --verbose
+        stages: [manual]
+        always_run: true
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8 # frozen: v4.5.0
+    hooks:
+      # --strict を付けない。fixup!・squash!（git commit --fixup）とマージのメッセージを通すため
+      - id: conventional-pre-commit
