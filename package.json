@@ -11,10 +11,10 @@
   },
   "scripts": {
     "prepare": "prek install",
-    "lint": "eslint --no-error-on-unmatched-pattern apps/web e2e",
-    "format": "prettier --write --no-error-on-unmatched-pattern apps/web e2e eslint.config.ts",
-    "format:check": "prettier --check --no-error-on-unmatched-pattern apps/web e2e eslint.config.ts",
-    "e2e": "playwright test -c e2e",
+    "lint": "eslint --no-error-on-unmatched-pattern apps/web e2e playwright.config.ts",
+    "format": "prettier --write --no-error-on-unmatched-pattern apps/web e2e eslint.config.ts playwright.config.ts",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern apps/web e2e eslint.config.ts playwright.config.ts",
+    "e2e": "playwright test",
     "typecheck:e2e": "tsc -p e2e"
   },
   "devDependencies": {
