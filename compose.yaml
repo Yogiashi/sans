@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      # ローカルと CI だけで使う値。ポートは PC の中（127.0.0.1）にしか公開しない
+      POSTGRES_USER: sans
+      POSTGRES_PASSWORD: sans-local-only
+      POSTGRES_DB: sans
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 のイメージから、データの置き場所が /var/lib/postgresql の下のバージョン別のフォルダに変わった
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sans -d sans"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
