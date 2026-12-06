@@ -1,0 +1,13 @@
+# Git
+
+理由と調べ方：[Git の運用](../../docs/guides/git-workflow.md)
+
+- main に直接コミットしない。PR をマージしない（開発者が行う）
+- ブランチ名は `種類/Issue番号-短い説明` にする。種類は feat・fix・refactor・docs・chore のどれか
+- コミットは Conventional Commits（`種類(範囲): 件名`）で書く。種類・範囲は英語、件名は日本語（全角30文字前後まで）
+- 1コミットには1つの意味のある変更だけを入れる
+- 理由が自明でなければ、本文に「なぜ」と採用しなかった案を書く。フッターに `Refs: #Issue番号` を書く
+- 「なぜ」は仕様書・Issue・ADR・人との会話を根拠にする。根拠がなければ推測で書かず、人に確認する
+- コミット・PR・Issue に根拠を示すときは、公開していない依頼書（`.private/`）ではなく、リポジトリ内の ADR・仕様書・Issue を示す。人との会話で決まったことは、先に ADR か Issue に残してから参照する
+- レビューの指摘への修正は `git commit --fixup` で作り、`git rebase --autosquash`（非対話）で元のコミットにまとめる
+- PR は1つのまとまった変更にする。説明は `.github/pull_request_template.md` に沿って書く。PR のタイトルも Conventional Commits にする

@@ -1,0 +1,20 @@
+{
+  "attribution": {
+    "pr": ""
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(./**/*.tfstate*)",
+      "Bash(terraform apply*)",
+      "Bash(terraform destroy*)",
+      "Bash(terraform state *)",
+      "Bash(gh pr merge*)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ]
+  }
+}
