@@ -126,7 +126,11 @@ git config --global user.email "<GitHub の noreply のアドレス>"
 
 有効期限が切れたら、トークンを作り直して `gh auth login` をやり直す。
 
-git のグローバルの設定（名前、メールアドレス、`gh auth setup-git` が書く認証の設定）は、環境変数 `GIT_CONFIG_GLOBAL` で `~/.config/git/config` に固定している。ここは名前付きボリュームなので、コンテナを作り直しても残る。個人の情報はリポジトリに書かれない。何かのツールが `~/.gitconfig` を作っても、git はそちらを使わない。
+git のグローバルの設定（名前、メールアドレス、`gh auth setup-git` が書く認証の設定）は `~/.config/git/config` に保存される。ここは名前付きボリュームなので、コンテナを作り直しても残る。個人の情報はリポジトリに書かれない。
+
+- git は `~/.gitconfig` がなければ、`git config --global` でこのファイルに書く。環境変数（`GIT_CONFIG_GLOBAL`）で場所を決めないのは、Orca（SSH）から起動したプロセスに環境変数が渡らないため（#20）
+- 何かのツールが `~/.gitconfig`（ボリュームの外）を作ると、`git config --global` はそちらに書くようになり、作り直すと消える。`ls ~/.gitconfig` で見つけたら、中身を `~/.config/git/config` に移して消す
+- `~/.gitconfig` を `~/.config/git/config` へのリンクにしないのは、git が両方を読み、同じ設定を2回読むため
 
 **GitHub Apps を選ばなかった理由**：GitHub Apps のトークンを発行するには、アプリの秘密鍵をコンテナに置く必要があり、個人の開発用には複雑なため。
 
