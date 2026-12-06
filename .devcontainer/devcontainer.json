@@ -28,6 +28,9 @@
     "source=sans-ssh-hostkeys-${devcontainerId},target=/etc/ssh/hostkeys,type=volume",
     "source=sans-uv-cache-${devcontainerId},target=/home/vscode/.cache/uv,type=volume",
     "source=sans-git-config-${devcontainerId},target=/home/vscode/.config/git,type=volume",
+    "source=sans-orca-${devcontainerId},target=/home/vscode/orca,type=volume",
+    "source=sans-orca-home-${devcontainerId},target=/home/vscode/.orca,type=volume",
+    "source=sans-orca-remote-${devcontainerId},target=/home/vscode/.orca-remote,type=volume",
     "source=sans-node-modules-${devcontainerId},target=${containerWorkspaceFolder}/node_modules,type=volume"
   ],
   "containerEnv": {

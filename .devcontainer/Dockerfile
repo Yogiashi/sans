@@ -18,6 +18,7 @@ RUN install -d -o vscode -g vscode \
         /home/vscode/.claude \
         /home/vscode/.config/gh \
         /home/vscode/.config/git \
+        /home/vscode/orca \
         /home/vscode/.cache/uv \
-    && install -d -m 700 -o vscode -g vscode /home/vscode/.ssh \
+    && install -d -m 700 -o vscode -g vscode /home/vscode/.ssh /home/vscode/.orca /home/vscode/.orca-remote \
     && install -d -m 755 /etc/ssh/hostkeys
