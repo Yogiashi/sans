@@ -6,6 +6,7 @@
   "workspaceFolder": "/workspaces/sans",
   "remoteUser": "vscode",
   "features": {
+    "./features/machine-id": {},
     "ghcr.io/devcontainers/features/sshd:1": {},
     "ghcr.io/devcontainers/features/terraform:1": {
       "version": "1.17.3",
@@ -21,6 +22,7 @@
     },
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
   },
+  "overrideFeatureInstallOrder": ["./features/machine-id"],
   "mounts": [
     "source=sans-claude-config-${devcontainerId},target=/home/vscode/.claude,type=volume",
     "source=sans-gh-config-${devcontainerId},target=/home/vscode/.config/gh,type=volume",

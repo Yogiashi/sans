@@ -115,9 +115,11 @@ Orca は、つないだ先に Orca のサーバー（中継用のプログラム
 |---|---|
 | Orca の状態と識別情報 | `~/.orca` |
 | サーバーのプログラム | `~/.orca-remote` |
-| machine-id | `/var/lib/sans-machine-id`（`/etc/machine-id` はここへのリンク。`post-start.sh` が張る） |
+| machine-id | `/var/lib/sans-machine-id`（`/etc/machine-id` はここへのリンク。`.devcontainer/features/machine-id` が張る） |
 
 machine-id をボリュームに置く理由：machine-id はイメージに含まれるので、Dockerfile や Feature を変えてイメージを作り直すと変わる。変わると、Orca は「別のマシンからつないだ」と判断し、`~/.orca` を使わずにボリュームの外（`~/.orca-<8桁>`）で新しいサーバーを起動するため、つなぎ直しが要っていた（#17）。
+
+リンクは SSH サーバーより先に張る。Orca は作り直した直後に自動でつなぎ直すので、イメージの machine-id のままつながると、Orca はそれを `~/.orca-remote/orcad-machine.json` にこのマシンとして記録し、以後はボリュームの外を使う。そのため、リンクは `post-start.sh` ではなく、ローカルの Feature（`.devcontainer/features/machine-id`）の entrypoint で張り、`overrideFeatureInstallOrder` で sshd の Feature より先に動かす。
 
 ### つなぎ直すとき
 
