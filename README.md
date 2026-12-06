@@ -27,6 +27,8 @@ devcontainer up --workspace-folder .
 | Web | React（React Compiler）、TypeScript、Vite、TanStack Router・Query、Tailwind CSS、shadcn/ui |
 | Web のチェック | ESLint、Prettier、Vitest、React Testing Library、MSW |
 | E2E | Playwright（Chromium・WebKit） |
+| API クライアント | Hey API（OpenAPI から生成） |
+| コンテナイメージ | Docker（api：uv が入れた Python、web：nginx） |
 
 ## ディレクトリ構成
 
@@ -34,6 +36,7 @@ devcontainer up --workspace-folder .
 |---|---|
 | `apps/api/` | API（FastAPI）。機能ごとのフォルダの決まりは [ADR-0005](docs/adr/0005-api-feature-layers.md) |
 | `apps/web/` | Web の画面（React の SPA） |
+| `packages/api-client/` | API の OpenAPI から生成する API クライアント（手で直さない。[ADR-0006](docs/adr/0006-generate-api-client-from-openapi.md)） |
 | `e2e/` | E2E テスト（Playwright） |
 | `.devcontainer/` | 開発環境（Dev Container）の定義 |
 | `docs/` | 仕様書（`specs/`）、設計判断の記録（`adr/`）、ガイド（`guides/`） |

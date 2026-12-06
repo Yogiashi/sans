@@ -185,6 +185,34 @@ pnpm e2e                      # ビルドして Chromium・WebKit で確かめ�
 
 E2E 用のブラウザは、コンテナを作るときに `post-create.sh` が入れる（名前付きボリューム `~/.cache/ms-playwright` に残る）。Playwright の版を上げたときは `pnpm exec playwright install --with-deps chromium webkit` を動かす。
 
+API クライアント（API のスキーマ・パス・ルーターの関数名を変えたとき。4.4 の後に、リポジトリの根で）：
+
+```bash
+pnpm api-client:generate      # OpenAPI の書き出しと、packages/api-client の生成。生成物もコミットする
+```
+
+## コンテナイメージをローカルで試す
+
+Dev Container の中では docker を使えない（PC の Docker のソケットを渡さないため。[ADR-0003](../adr/0003-use-dev-container.md)）。イメージのビルドと起動は CI（`images` のジョブ）で確かめる。ローカルで試すときは、**コンテナの外（WSL）**で、リポジトリの根から動かす。
+
+```bash
+docker build -f apps/api/Dockerfile -t sans-api .
+docker build -f apps/web/Dockerfile -t sans-web .
+
+docker network create sans-local
+# api のヘルスチェックは DB を見ないので、DB の設定はダミーでよい
+docker run -d --rm --name sans-api --network sans-local --network-alias api \
+  -e DB_HOST=db.invalid -e DB_NAME=dummy -e DB_USER=dummy -e DB_PASSWORD=dummy sans-api
+docker run -d --rm --name sans-web --network sans-local -p 8080:8080 \
+  -e API_UPSTREAM=http://api:8000 sans-web
+
+curl http://localhost:8080/api/v1/health   # nginx から api への中継
+# 片付け
+docker stop sans-web sans-api && docker network rm sans-local
+```
+
+ビルドの文脈はリポジトリの根なので、イメージに入れるファイルは `apps/<api|web>/Dockerfile.dockerignore` の許可リストで決める（[ADR-0007](../adr/0007-container-images.md)）。
+
 ## Node.js が2つ入っている理由
 
 コンテナには Node.js が2つ入る。
