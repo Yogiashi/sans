@@ -15,6 +15,8 @@ devcontainer up --workspace-folder .
 
 詳しい手順（Windows・Mac、初回の設定、エディタの接続）は [環境構築](docs/guides/setup.md) にあります。
 
+コンテナを作ると、コミット前のチェック（[prek](https://github.com/j178/prek) で実行。設定は `.pre-commit-config.yaml`）が自動で有効になります。
+
 ## ディレクトリ構成
 
 | ディレクトリ | 役割 |
@@ -22,4 +24,4 @@ devcontainer up --workspace-folder .
 | `.devcontainer/` | 開発環境（Dev Container）の定義 |
 | `docs/` | 仕様書（`specs/`）、設計判断の記録（`adr/`）、ガイド（`guides/`） |
 | `.claude/` | Claude Code の設定とルール |
-| `.github/` | GitHub の設定（PR テンプレートなど） |
+| `.github/` | GitHub の設定（CI のワークフロー（`workflows/`）、PR テンプレートなど） |
