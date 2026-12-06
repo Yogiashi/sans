@@ -1,0 +1,64 @@
+[project]
+name = "sans-api"
+version = "0.0.0"
+description = "sans のバックエンド（FastAPI）"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi[standard]==0.165.2",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10,<2.2",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17.6",
+    "ty>=1.2.0",
+]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+# 規則を選んだ理由と、C901・PLR0915 が数えるものは .claude/rules/api.md
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "SIM",
+    "ASYNC",
+    "N",
+    "C901",
+    "PLR0915",
+    "D101",
+    "D102",
+    "D103",
+    "S",
+    "FAST",
+]
+# 行の長さは ruff format に任せる。日本語のコメント・文字列を無理に折らないため
+ignore = ["E501"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-statements = 50
+
+[tool.ruff.lint.per-file-ignores]
+# テストは pytest の assert で書き、関数ごとの docstring は求めない
+"tests/**" = ["S101", "D101", "D102", "D103"]
+
+[tool.pytest]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
