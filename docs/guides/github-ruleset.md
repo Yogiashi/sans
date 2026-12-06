@@ -35,6 +35,12 @@ CI のワークフローを追加する PR（`all-checks-passed` のジョブを
 4. 「Save changes」で保存する
 5. 確認：テストをわざと落とした PR で、`all-checks-passed` が失敗してマージボタンが押せないことを確かめる
 
+## CI のジョブを足すとき
+
+ルールは [.claude/rules/ci.md](../../.claude/rules/ci.md) を参照。
+
+必須チェックは `all-checks-passed` だけなので、`all-checks-passed` の `needs` に入っていないジョブは、失敗してもマージを止めない。加え忘れると、新しいジョブが失敗していてもマージできてしまう。
+
 ## チーム開発で使うときの注意
 
 - **CODEOWNERS で `.github/` の変更に管理者のレビューを必須にする案**：`.github/` には、ワークフロー、PR テンプレート、CODEOWNERS 自体が入る。チームで使うときは、`.github/CODEOWNERS` に `/.github/ @<管理者のチーム>` を書き、ルールセットの「Require review from Code Owners」を有効にすると、これらの変更に管理者の確認を入れられる
