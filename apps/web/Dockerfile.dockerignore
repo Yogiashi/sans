@@ -1,0 +1,13 @@
+# ビルドの文脈はリポジトリのルート。.private/ や .env などがイメージに入らないよう、
+# 入れないものを並べるのではなく、いったん全部を外してから要るものだけを許可する（許可リスト）
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/web/
+!packages/api-client/
+# 許可したフォルダの中でも入れないもの
+**/node_modules/
+**/dist/
+**/.env
+**/.env.*

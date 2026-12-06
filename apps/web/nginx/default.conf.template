@@ -1,0 +1,23 @@
+# 起動時に、公式のイメージの仕組みで ${API_UPSTREAM} を環境変数の値に置き換える
+server {
+    listen 8080;
+    server_tokens off;
+    # 8080 番を Location に入れず、相対のリダイレクトにする（ingress の後ろで動くため）
+    absolute_redirect off;
+    root /usr/share/nginx/html;
+
+    # api に中継するのはこのパスだけ（パスはそのまま渡す）
+    location /api/ {
+        proxy_pass ${API_UPSTREAM};
+    }
+
+    # ビルドの成果物。ないファイルに index.html を返さない
+    location /assets/ {
+        try_files $uri =404;
+    }
+
+    # SPA：ファイルがなければ index.html を返し、画面の振り分けは React（TanStack Router）が行う
+    location / {
+        try_files $uri /index.html;
+    }
+}
