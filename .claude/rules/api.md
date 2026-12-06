@@ -14,6 +14,32 @@ paths:
 - repository を持つ機能を足したら、`pyproject.toml` の `[tool.importlinter]` にある protected の契約の例をコピーし、その機能の名前で1つ足す
 - 確かめ方：`uv run lint-imports`
 
+## 大きさと複雑さ
+| 確かめるもの | 上限 | 道具 |
+|---|---|---|
+| 関数の複雑さ（分岐の多さ。循環的複雑度） | 10 | Ruff の C901 |
+| 関数の文の数（**行数ではない**。空行・コメント・折り返しは数えない） | 50 | Ruff の PLR0915 |
+| ファイルの行数 | 300行で警告、500行で失敗 | `uv run python scripts/check_file_lines.py`（Ruff に規則がないため） |
+
+上限に当たったら、上限を上げたり `noqa` で外したりせず、関数・ファイルを分ける。
+
+## Ruff の規則
+`pyproject.toml` の `[tool.ruff.lint]` で選んでいる規則と理由：
+
+| 規則 | 理由 |
+|---|---|
+| E・W・F | 書き方の誤りと、未使用の import・未定義の名前などのほぼ確実なバグ。E501（行の長さ）は ruff format に任せて外す（日本語のコメント・文字列を無理に折らないため） |
+| I・UP・SIM | import の順番、Python 3.14 の書き方、冗長な書き方。多くは自動で直せる |
+| B | 可変の既定値など、よくあるバグ |
+| ASYNC | 非同期の関数の中のブロッキングな呼び出し（外部への通信が多く、非同期で書くため） |
+| N | 命名の規則（snake_case など） |
+| C901・PLR0915 | 上の「大きさと複雑さ」 |
+| D101・D102・D103 | 公開するクラス・メソッド・関数の docstring（テストは除く）。モジュール・パッケージの docstring（D100・D104）は求めない |
+| S | `shell=True`、組み立てた SQL、`eval`・`pickle`、`0.0.0.0` での待ち受けなど、Gitleaks では見つからない危険な書き方。テストでは S101（assert）を外す |
+| FAST | FastAPI の推奨の書き方（`Depends` を `Annotated` で書くなど） |
+
+規則を外すときは、`pyproject.toml` に理由を書いて個別に外す。
+
 ## エラー
 理由：[ADR-0004](../../docs/adr/0004-api-error-format.md)
 
