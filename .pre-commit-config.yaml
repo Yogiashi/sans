@@ -57,9 +57,9 @@ repos:
         # 対象から外したファイル（生成物など）を渡しても警告にしない
         entry: pnpm exec eslint --fix --no-warn-ignored
         language: system
-        files: ^((apps/web|e2e)/.*\.(ts|tsx)|playwright\.config\.ts)$
+        files: ^((apps/web|e2e|packages)/.*\.(ts|tsx)|playwright\.config\.ts)$
       - id: prettier
         name: Prettier
         entry: pnpm exec prettier --write --ignore-unknown
         language: system
-        files: ^(apps/web/|e2e/|eslint\.config\.ts$|playwright\.config\.ts$)
+        files: ^(apps/web/|e2e/|packages/|eslint\.config\.ts$|playwright\.config\.ts$)
