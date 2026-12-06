@@ -11,9 +11,10 @@
   },
   "scripts": {
     "prepare": "prek install",
-    "lint": "eslint --no-error-on-unmatched-pattern apps/web e2e playwright.config.ts",
-    "format": "prettier --write --no-error-on-unmatched-pattern apps/web e2e eslint.config.ts playwright.config.ts",
-    "format:check": "prettier --check --no-error-on-unmatched-pattern apps/web e2e eslint.config.ts playwright.config.ts",
+    "api-client:generate": "uv run --directory apps/api --locked python -m scripts.export_openapi && pnpm --filter @sans/api-client generate",
+    "lint": "eslint --no-error-on-unmatched-pattern apps/web e2e packages playwright.config.ts",
+    "format": "prettier --write --no-error-on-unmatched-pattern apps/web e2e packages eslint.config.ts playwright.config.ts",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern apps/web e2e packages eslint.config.ts playwright.config.ts",
     "e2e": "playwright test",
     "typecheck:e2e": "tsc -p e2e"
   },

@@ -1,4 +1,4 @@
-// ESLint の設定（apps/web と e2e、ルートの playwright.config.ts）。規則を選んだ理由は .claude/rules/web.md
+// ESLint の設定（apps/web・e2e・packages、ルートの playwright.config.ts）。規則を選んだ理由は .claude/rules/web.md
 import js from "@eslint/js";
 import pluginQuery from "@tanstack/eslint-plugin-query";
 import pluginRouter from "@tanstack/eslint-plugin-router";
@@ -21,9 +21,16 @@ export default defineConfig([
     "**/test-results/",
     // TanStack Router が生成する
     "apps/web/src/routeTree.gen.ts",
+    // Hey API が生成する（docs/adr/0006-generate-api-client-from-openapi.md）
+    "packages/api-client/src/client/",
   ]),
   {
-    files: ["apps/web/**/*.{ts,tsx}", "e2e/**/*.ts", "playwright.config.ts"],
+    files: [
+      "apps/web/**/*.{ts,tsx}",
+      "e2e/**/*.ts",
+      "packages/**/*.ts",
+      "playwright.config.ts",
+    ],
     extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
     languageOptions: {
       parserOptions: {

@@ -34,7 +34,7 @@ paths:
 上限に当たったら、上限を上げたり規則を外したりせず、関数・ファイルを分ける。api の300行の警告は、ESLint の1つの規則で警告と失敗の2段にできないため、web にはない（まとめるかは #27）。
 
 ## ESLint の規則
-設定は `eslint.config.ts`（apps/web と e2e、ルートの `playwright.config.ts`）。
+設定は `eslint.config.ts`（apps/web・e2e・packages、ルートの `playwright.config.ts`）。
 
 | 規則 | 理由 |
 |---|---|
@@ -53,5 +53,5 @@ paths:
 規則を外すときは、`eslint.config.ts` に理由を書いて範囲を絞って外す。
 
 ## Prettier
-- 対象は `apps/web`・`e2e` と `eslint.config.ts`・`playwright.config.ts` だけ。`docs/` などの Markdown は、日本語の表が書き換わるため整形しない
+- 対象は `apps/web`・`e2e`・`packages` と `eslint.config.ts`・`playwright.config.ts` だけ。`docs/` などの Markdown は、日本語の表が書き換わるため整形しない
 - 設定は既定のまま。対象から外すファイルは `.prettierignore`

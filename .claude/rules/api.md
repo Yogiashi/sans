@@ -14,6 +14,12 @@ paths:
 - repository を持つ機能を足したら、`pyproject.toml` の `[tool.importlinter]` にある protected の契約の例をコピーし、その機能の名前で1つ足す
 - 確かめ方：`uv run lint-imports`
 
+## フロントエンドの API クライアント
+理由：[ADR-0006](../../docs/adr/0006-generate-api-client-from-openapi.md)
+
+- スキーマ・パス・ルーターの関数名を変えたら、リポジトリのルートで `pnpm api-client:generate` を動かし、生成物もコミットする
+- ルーターの関数名は OpenAPI の operationId（生成する SDK の関数名）になる。機能をまたいで重複させない（書き出しで止まる）
+
 ## 大きさと複雑さ
 | 確かめるもの | 上限 | 道具 |
 |---|---|---|
