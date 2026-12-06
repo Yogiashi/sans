@@ -34,6 +34,8 @@ coverage/
 .vite/
 test-results/
 playwright-report/
+# Playwright CLI の出力（ログインの情報を含むことがある）
+.playwright-cli/
 
 # OS・エディタ
 .DS_Store

@@ -13,13 +13,17 @@
     "prepare": "prek install",
     "lint": "eslint --no-error-on-unmatched-pattern apps/web e2e",
     "format": "prettier --write --no-error-on-unmatched-pattern apps/web e2e eslint.config.ts",
-    "format:check": "prettier --check --no-error-on-unmatched-pattern apps/web e2e eslint.config.ts"
+    "format:check": "prettier --check --no-error-on-unmatched-pattern apps/web e2e eslint.config.ts",
+    "e2e": "playwright test -c e2e",
+    "typecheck:e2e": "tsc -p e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@j178/prek": "0.6.0",
+    "@playwright/test": "^1.65.2",
     "@tanstack/eslint-plugin-query": "^5.108.5",
     "@tanstack/eslint-plugin-router": "^1.162.0",
+    "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",
