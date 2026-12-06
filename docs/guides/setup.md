@@ -140,11 +140,35 @@ git のグローバルの設定（名前、メールアドレス、`gh auth setu
 
 [Orca から SSH でつなぐ](orca-ssh.md) の手順で行う。
 
+### 4.4 API のローカルの設定を作る
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+値は compose.yaml の DB（ローカル専用）に合わせてある。設定の項目は `apps/api/app/core/config.py` の `Settings` が正本。
+
+## FastAPI の公式スキル
+
+`.claude/skills/fastapi` は、`apps/api/.venv` の中の FastAPI に入っている公式スキル（`uvx library-skills` で入れるもの）へのリンク。FastAPI の版を上げると、スキルもその版のものになる。
+
+`.venv` がない間（clone した直後や、Orca の作業ツリーで `uv sync` する前。#22）は、リンク先がないのでスキルは使えない。このとき Claude Code はエラーも警告も出さず、スキルの一覧に出ないだけ（確かめた）。`uv sync --project apps/api` の後に起動し直すと使える。
+
+`uvx library-skills` は `apps/api` をプロジェクトの根として扱い、リンクを `apps/api/.claude/skills` に作る。ここは Claude Code を `apps/api` で起動したときにしか読まれない（Orca はリポジトリの根で開く）ため、リンクはリポジトリの根の `.claude/skills` に手で置いている。
+
 ## 5. 動作を確かめる
 
 ```bash
 devcontainer exec --workspace-folder . bash -c 'uv run --no-project python --version && pnpm exec node --version && pnpm --version && claude --version'
 devcontainer exec --workspace-folder . bash -c 'timeout 3 bash -c "</dev/tcp/db/5432" && echo "DB に接続できる"'
+```
+
+API（4.4 の後）：
+
+```bash
+cd apps/api
+uv run pytest -n auto      # DB を使うテストも含む
+uv run fastapi dev         # http://localhost:8000/api/v1/health と /docs
 ```
 
 ## Node.js が2つ入っている理由

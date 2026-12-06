@@ -1,0 +1,109 @@
+[project]
+name = "sans-api"
+version = "0.0.0"
+description = "sans のバックエンド（FastAPI）"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi[standard]==0.165.2",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10,<2.2",
+]
+
+[tool.uv]
+package = false
+# ランナーなどに入っている Python ではなく、uv が入れた Python だけを使う（パッチの版をそろえるため）
+python-preference = "only-managed"
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17.6",
+    "ty>=1.2.0",
+]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+# 規則を選んだ理由と、C901・PLR0915 が数えるものは .claude/rules/api.md
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "SIM",
+    "ASYNC",
+    "N",
+    "C901",
+    "PLR0915",
+    "D101",
+    "D102",
+    "D103",
+    "S",
+    "FAST",
+]
+# 行の長さは ruff format に任せる。日本語のコメント・文字列を無理に折らないため
+ignore = ["E501"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-statements = 50
+
+[tool.ruff.lint.per-file-ignores]
+# テストは pytest の assert で書き、関数ごとの docstring は求めない
+"tests/**" = ["S101", "D101", "D102", "D103"]
+
+[tool.pytest]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+# 非推奨の警告を見逃さないよう、警告はエラーにする
+filterwarnings = ["error"]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
+
+[tool.alembic]
+script_location = "%(here)s/migrations"
+prepend_sys_path = ["."]
+# ファイル名を日時から始め、作った順に並ぶようにする
+file_template = "%%(year)d%%(month).2d%%(day).2d_%%(hour).2d%%(minute).2d-%%(rev)s_%%(slug)s"
+
+# 層の依存の向き。理由は ADR-0005、機能を足すときの手順は .claude/rules/api.md
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "機能の中では router → service → repository の向きにだけ import する"
+type = "layers"
+containers = ["app.features.*"]
+# 括弧は「その層がない機能もある」の意味
+layers = ["(router)", "(service)", "(repository)"]
+
+[[tool.importlinter.contracts]]
+name = "router から repository を直接 import しない（service を通す）"
+type = "forbidden"
+source_modules = ["app.features.*.router"]
+forbidden_modules = ["app.features.*.repository"]
+
+[[tool.importlinter.contracts]]
+name = "core は機能を import しない（技術的な共通処理だけを置く）"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = ["app.features"]
+
+# repository を持つ機能を足したら、その機能の repository を同じ機能の service だけが
+# import できるようにする契約を足す（ワイルドカードでは「同じ機能だけ」を書けないため）。
+# 足し忘れを自動で確かめる方法は #24 で検討する
+# [[tool.importlinter.contracts]]
+# name = "<機能> の repository は <機能> の service だけが import する"
+# type = "protected"
+# protected_modules = ["app.features.<機能>.repository"]
+# allowed_importers = ["app.features.<機能>.service"]
