@@ -1,0 +1,55 @@
+name: CI
+
+# on: にパスのフィルターを書かない。スキップされると必須チェックが保留中のまま残り、マージできなくなるため。
+# 変更があった側の判定は、ジョブを足すときにジョブの中で行う
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # 全履歴を調べるため
+          persist-credentials: false
+
+      # prek の版の正本は package.json
+      - name: Read prek version
+        id: prek
+        run: echo "version=$(jq -r '.devDependencies["@j178/prek"]' package.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+        with:
+          prek-version: ${{ steps.prek.outputs.version }}
+          install-only: true
+
+      # Gitleaks の版は .pre-commit-config.yaml の rev の1か所にするため、prek から動かす
+      - name: Gitleaks (all history)
+        run: prek run --stage manual gitleaks-full
+
+  # 必須チェックはこのジョブだけにする（docs/guides/github-ruleset.md）
+  all-checks-passed:
+    if: always()
+    needs: [gitleaks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check results
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          if [ "${FAILED}" = "true" ]; then
+            echo "失敗またはキャンセルされたジョブがある"
+            exit 1
+          fi
