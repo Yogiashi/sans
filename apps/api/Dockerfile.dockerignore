@@ -1,0 +1,13 @@
+# ビルドの文脈はリポジトリのルート。.private/ や .env などがイメージに入らないよう、
+# 入れないものを並べるのではなく、いったん全部を外してから要るものだけを許可する（許可リスト）
+*
+!.python-version
+!apps/api/pyproject.toml
+!apps/api/uv.lock
+!apps/api/alembic.ini
+!apps/api/migrations/
+!apps/api/app/
+# 許可したフォルダの中でも入れないもの
+**/__pycache__/
+**/.env
+**/.env.*
