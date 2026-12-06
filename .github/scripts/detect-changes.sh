@@ -40,9 +40,9 @@ matches() {
 
 # ワークフローとこのスクリプトが変わったら、すべて動かす
 common='^\.github/(workflows|scripts)/'
-# web のジョブは、ルートの ESLint・Prettier で e2e のファイルも確かめるため、e2e/ とルートの設定ファイルも含める。
+# web のジョブは、ルートの ESLint・Prettier で e2e のファイルも確かめるため、e2e/ とルートの設定ファイル（Playwright の設定を含む）も含める。
 # Prettier の設定とルートの tsconfig は今はないが、置いたときに判定から漏れないよう先に入れておく
-web='^(apps/web/|e2e/|packages/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|eslint\.config\.ts$|\.prettierignore$|\.prettierrc|prettier\.config\.|tsconfig[^/]*\.json$)'
+web='^(apps/web/|e2e/|packages/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|eslint\.config\.ts$|playwright\.config\.ts$|\.prettierignore$|\.prettierrc|prettier\.config\.|tsconfig[^/]*\.json$)'
 
 api=false
 web_changed=false
