@@ -21,6 +21,7 @@ RUN install -d -o vscode -g vscode \
         /home/vscode/orca \
         /home/vscode/.cache/uv \
         /home/vscode/.cache/prek \
+        /home/vscode/.cache/ms-playwright \
     && install -d -m 700 -o vscode -g vscode /home/vscode/.ssh /home/vscode/.orca /home/vscode/.orca-remote \
     && install -d -m 755 /etc/ssh/hostkeys /var/lib/sans-machine-id
 
