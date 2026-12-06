@@ -1,0 +1,8 @@
+# Prettier は apps/web・e2e と、その設定のファイルにだけ使う（.claude/rules/web.md）
+**/node_modules/
+**/dist/
+**/playwright-report/
+**/test-results/
+pnpm-lock.yaml
+# TanStack Router が生成する
+apps/web/src/routeTree.gen.ts
