@@ -1,4 +1,5 @@
 import babel from "@rolldown/plugin-babel";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -11,5 +12,8 @@ export default defineConfig({
     react(),
     // React Compiler は Babel 版を使う（plugin-react の Rust 版は試験的なため）
     babel({ presets: [reactCompilerPreset()] }),
+    tailwindcss(),
   ],
+  // tsconfig の paths（@/ → src/）をそのまま使う
+  resolve: { tsconfigPaths: true },
 });
