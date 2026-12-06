@@ -16,13 +16,16 @@ uv python install
 pnpm_spec="$(node -p 'require("./package.json").packageManager')"
 npm install -g "${pnpm_spec}"
 
-pnpm install --frozen-lockfile
+# package.json の prepare で、prek のフック（pre-commit・commit-msg）も入る。
+# node_modules（名前付きボリューム）が揃っていると、pnpm は prepare ごと省くため、ここでは省かせない
+pnpm install --frozen-lockfile --config.optimistic-repeat-install=false
 
 echo "--- インストールしたツール"
 uv --version
 uv run --no-project python --version
 echo "pnpm $(pnpm --version)"
 echo "node（プロジェクト用） $(pnpm exec node --version)"
+pnpm exec prek --version
 terraform version | head -1
 az version --query '"azure-cli"' -o tsv | sed 's/^/azure-cli /'
 claude --version
