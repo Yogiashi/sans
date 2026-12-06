@@ -1,0 +1,5 @@
+{
+  "target": "react",
+  "autoCodeSplitting": true,
+  "routeFileIgnorePattern": "\\.test\\.tsx?$"
+}

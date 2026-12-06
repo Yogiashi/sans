@@ -148,6 +148,10 @@ cp apps/api/.env.example apps/api/.env
 
 値は compose.yaml の DB（ローカル専用）に合わせてある。設定の項目は `apps/api/app/core/config.py` の `Settings` が正本。
 
+## Playwright CLI のスキル
+
+`.claude/skills/playwright-cli` は、Playwright に入っている CLI のスキル（`npx playwright cli install --skills` で入れたもの）。Claude Code が画面を開いて動きを確かめるときに、リポジトリの根から `npx playwright cli` を呼ぶ。Playwright をリポジトリの根に入れているのはこのため。Playwright の版を上げたら、同じコマンドでスキルを入れ直す。
+
 ## FastAPI の公式スキル
 
 `.claude/skills/fastapi` は、`apps/api/.venv` の中の FastAPI に入っている公式スキル（`uvx library-skills` で入れるもの）へのリンク。FastAPI の版を上げると、スキルもその版のものになる。
@@ -170,6 +174,16 @@ cd apps/api
 uv run pytest -n auto      # DB を使うテストも含む
 uv run fastapi dev         # http://localhost:8000/api/v1/health と /docs
 ```
+
+Web と E2E（リポジトリの根で）：
+
+```bash
+pnpm lint && pnpm --filter @sans/web typecheck && pnpm --filter @sans/web test
+pnpm --filter @sans/web dev   # http://localhost:5173
+pnpm e2e                      # ビルドして Chromium・WebKit で確かめる
+```
+
+E2E 用のブラウザは、コンテナを作るときに `post-create.sh` が入れる（名前付きボリューム `~/.cache/ms-playwright` に残る）。Playwright の版を上げたときは `pnpm exec playwright install --with-deps chromium webkit` を動かす。
 
 ## Node.js が2つ入っている理由
 

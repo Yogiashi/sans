@@ -1,7 +1,7 @@
 name: CI
 
 # on: にパスのフィルターを書かない。スキップされると必須チェックが保留中のまま残り、マージできなくなるため。
-# 変更があった側の判定は、ジョブを足すときにジョブの中で行う
+# 変更があった側の判定は changes のジョブで行い、各ジョブの if: で使う
 on:
   pull_request:
   push:
@@ -15,6 +15,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.detect.outputs.api }}
+      web: ${{ steps.detect.outputs.web }}
+      e2e: ${{ steps.detect.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PR の base のコミットと比べるため、履歴をすべて取る
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash .github/scripts/detect-changes.sh "${EVENT_NAME}" "${BASE_SHA}"
+
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -39,6 +59,8 @@ jobs:
         run: prek run --stage manual gitleaks-full
 
   api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -92,10 +114,77 @@ jobs:
       - run: uv run python scripts/check_file_lines.py
       - run: uv run pytest -n auto --durations=10
 
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # pnpm の版は package.json の packageManager、Node の版は devEngines から読む
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm --filter @sans/web typecheck
+      - run: pnpm --filter @sans/web test
+
+      # コミットされたルートの定義（生成物）が、src/routes/ から作り直したものと同じかを確かめる
+      - name: Check generated route tree
+        run: |
+          pnpm --filter @sans/web routes:generate
+          git diff --exit-code -- apps/web/src/routeTree.gen.ts
+
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # pnpm の版は package.json の packageManager、Node の版は devEngines から読む
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Read Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      # ブラウザがキャッシュにあれば落とし直さない。OS のライブラリは毎回入れる
+      - run: pnpm exec playwright install --with-deps chromium webkit
+
+      - run: pnpm typecheck:e2e
+      - run: pnpm e2e
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: e2e/playwright-report/
+          retention-days: 7
+
   # 必須チェックはこのジョブだけにする（docs/guides/github-ruleset.md）
   all-checks-passed:
     if: always()
-    needs: [gitleaks, api]
+    needs: [changes, gitleaks, api, web, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

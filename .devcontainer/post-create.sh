@@ -22,12 +22,17 @@ npm install -g "${pnpm_spec}"
 # node_modules（名前付きボリューム）が揃っていると、pnpm は prepare ごと省くため、ここでは省かせない
 pnpm install --frozen-lockfile --config.optimistic-repeat-install=false
 
+# E2E 用のブラウザと OS のライブラリ。Playwright の版は pnpm-lock.yaml から決まる。
+# ブラウザは名前付きボリューム（~/.cache/ms-playwright）に残るが、OS のライブラリはコンテナを作るたびに入れる
+pnpm exec playwright install --with-deps chromium webkit
+
 echo "--- インストールしたツール"
 uv --version
 uv run --no-project python --version
 echo "pnpm $(pnpm --version)"
 echo "node（プロジェクト用） $(pnpm exec node --version)"
 pnpm exec prek --version
+pnpm exec playwright --version
 terraform version | head -1
 az version --query '"azure-cli"' -o tsv | sed 's/^/azure-cli /'
 claude --version
