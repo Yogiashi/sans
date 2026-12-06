@@ -34,9 +34,6 @@
     "source=sans-orca-remote-${devcontainerId},target=/home/vscode/.orca-remote,type=volume",
     "source=sans-node-modules-${devcontainerId},target=${containerWorkspaceFolder}/node_modules,type=volume"
   ],
-  "containerEnv": {
-    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
-  },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "postStartCommand": "bash .devcontainer/post-start.sh"
 }

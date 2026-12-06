@@ -94,7 +94,9 @@ devcontainer up --workspace-folder .
 devcontainer exec --workspace-folder . claude
 ```
 
-起動したら `/login` でログインする。ログイン情報は名前付きボリューム（`CLAUDE_CONFIG_DIR`）に保存され、作り直しても残る。
+起動したら `/login` でログインする。ログイン情報と設定は名前付きボリューム（`~/.claude`）に保存され、作り直しても残る。
+
+Claude Code はアカウントやプロジェクトの設定を `~/.claude.json` に書く。ホームの直下はボリュームの外なので、Dockerfile で `~/.claude.json` を `~/.claude/.claude.json` へのリンクにしている。Claude Code が保存してもリンクのまま残り、中身はボリュームの中に書かれる（#20 で確かめた）。
 
 ### 4.2 GitHub の認証（fine-grained PAT）
 
