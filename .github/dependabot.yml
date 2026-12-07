@@ -77,6 +77,11 @@ updates:
       docker:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # nginx は2つ目の数字が奇数の系列が開発版（mainline）で、Dependabot は区別しない。
+      # 安定版の系列を使うため、minor は上げず patch だけを上げる。次の安定版へは手で移る（ADR-0008 の追記）
+      - dependency-name: nginx
+        update-types: ["version-update:semver-minor"]
 
   # Dev Container の Feature（Feature に渡す version の値は上げない。月1回手で確かめる）
   - package-ecosystem: devcontainers
