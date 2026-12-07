@@ -56,3 +56,20 @@
   - Dependabot が `devcontainers/base:trixie` の digest を上げないと分かったとき：月1回の手で確かめる対象に足し、その理由をここに書く
   - 手で確かめる対象が増えたとき、または確かめ忘れて古くなったことがあったとき：自動で知らせる仕組み（#38）
   - pnpm 12 に移るとき（#10）：ロックファイルの形式が変わり、セキュリティのアラートが作られなくなるため
+
+## 追記（2026-12-07）
+関連：#47、#44
+
+Dependabot を動かしてみて分かった次の2つを、決定に足す。
+
+### Docker では cooldown が効かないことがある
+- **分かったこと**：Insights の Dependabot のタブで、`.devcontainer/Dockerfile` に「Cooldown was not applied」の警告が出た。Dependabot は、レジストリがイメージの公開日を返さないと cooldown を効かせられない（[dependabot-core#16114](https://github.com/dependabot/dependabot-core/issues/16114)）。直した変更（[#16143](https://github.com/dependabot/dependabot-core/pull/16143)）は、Docker Hub と GHCR の情報を公開日の代わりに使うもので、MCR（`mcr.microsoft.com`）は対象に入っていない。GHCR で効くかはまだ確かめていない（#44）
+- **決定**：Docker の PR は、イメージのタグの公開日を手で確かめ、公開から7日たってからマージする（手順は [依存パッケージの更新](../guides/dependency-updates.md)）
+- **理由**：cooldown が効かないと、公開直後の版がそのまま PR になる。7日待つ理由（上の「理由」のクールダウン）は Docker でも同じ
+- **見直すとき**：GHCR で効くと #44 で確かめられたら、手で確かめる対象を MCR のイメージだけに絞る。MCR でも効くようになったら、手で確かめる手順をやめる
+
+### nginx は安定版の系列を使う
+- **分かったこと**：Dependabot が nginx を 1.30.8 から 1.31.0 に上げる PR（#42）を作った。nginx は2つ目の数字が偶数の系列（1.30）が安定版、奇数の系列（1.31）が開発版（mainline）で、Dependabot は版の数字だけを見るので区別しない
+- **決定**：Dependabot では nginx の minor を上げない（`dependabot.yml` の `ignore`）。patch（1.30.x）は Dependabot が上げる。次の安定版（1.32 など）への移行は、月1回の手での確認に入れる
+- **理由**：本番で配信に使うので、新しい機能より安定を選ぶ。安定版の系列にも修正版（patch）は出るので、それは Dependabot に任せる
+- **見直すとき**：`apps/web` で nginx を使わなくなったとき、または nginx の版の付け方（偶数が安定版）が変わったとき
