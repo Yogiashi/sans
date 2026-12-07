@@ -335,8 +335,9 @@ jobs:
       - name: Check responses
         run: |
           base=http://localhost:8080
-          # api の起動を待つ（起動前は nginx が 502 を返す）
-          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 "${base}/api/v1/health" | grep -q '"status":"ok"'
+          # nginx と api の起動を待つ。起動前は、nginx が待ち受ける前で接続が切れる・拒まれるか、api が起動する前で nginx が 502 を返す。
+          # --retry-connrefused は接続が切れたとき（curl のエラー56）に再試行しないため、--retry-all-errors にする（#45）
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 1 "${base}/api/v1/health" | grep -q '"status":"ok"'
           index="$(curl -fsS "${base}/")"
           grep -q '<div id="root">' <<< "${index}"
           # SPA：ファイルのないパスでも index.html を返す
