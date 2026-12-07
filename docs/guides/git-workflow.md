@@ -16,7 +16,8 @@
 PR 全体の目的は PR の説明（＝マージコミット）に、個々の変更の理由はコミットの本文に書き、互いに書き写さない（[書き分けのルール](writing-rules.md)）。
 
 ### PR を小さくする
-本体のコードが400行を超えたら CI で警告する（止めない）。テスト、自動生成のファイル、ロックファイルは数えない。最初の骨組みのように分けにくいものは、PR の説明に理由を書けば例外にする。
+大きな PR は、レビューで見落としが増え、元に戻すときの影響も大きいため。
+本体のコードが400行を超えたら CI で警告する（止めない）。何を数えるかと、その理由は [ADR-0009](../adr/0009-duplication-and-pr-size-checks.md) にある。最初の骨組みのように分けにくいものは、PR の説明に理由を書けば例外にする。
 参考：[Small CLs（Google）](https://google.github.io/eng-practices/review/developer/small-cls.html)、[Best practices for code review（SmartBear）](https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/)
 
 ### GitHub Flow（main と短命のブランチ）にする
@@ -32,6 +33,7 @@ git-flow のような複数の長期ブランチは、この規模では手間�
 
 ### Conventional Commits の種類・範囲は英語、件名は日本語にする
 ツール（Dependabot など）との相性と、日本語で読みやすい件名を両立するため。
+Dependabot の件名は英語になる（日本語で書けないため）。例外として認める（[ADR-0008](../adr/0008-dependency-updates.md)）。
 
 ### 根拠には、公開していない資料ではなく、リポジトリ内の ADR・仕様書・Issue を示す
 公開していない資料は、ほかの人や別の環境の AI が読めず、根拠をたどれないため。

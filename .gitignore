@@ -42,3 +42,6 @@ playwright-report/
 Thumbs.db
 .idea/
 *.swp
+
+# jscpd のレポート
+jscpd-report/
