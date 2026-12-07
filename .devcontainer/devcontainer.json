@@ -16,7 +16,7 @@
     "ghcr.io/devcontainers/features/azure-cli:1": {
       "version": "2.94.0"
     },
-    "ghcr.io/devcontainers/features/node:1": {
+    "ghcr.io/devcontainers/features/node:2": {
       "version": "lts",
       "pnpmVersion": "none"
     },
