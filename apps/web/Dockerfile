@@ -17,7 +17,7 @@ COPY packages/api-client packages/api-client
 RUN pnpm --filter @sans/web build
 
 # --- 配信の段階
-FROM nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+FROM nginx:1.31.0-alpine@sha256:2f07d83bf561b506400dc183b1b2003803e39efbd22451f848adaba14d28c7c7
 # root 以外（nginx のユーザー）で動かすため、pid の場所・キャッシュ・設定の書き出し先を書けるようにする。
 # 設定の書き出し先（conf.d）は、起動時にテンプレートの環境変数を埋めるのに使う
 RUN sed -i -e '/^user /d' -e 's|^pid .*|pid /tmp/nginx.pid;|' /etc/nginx/nginx.conf \
