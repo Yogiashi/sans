@@ -88,14 +88,22 @@ Orca の **Settings → SSH → Add Target** で次のように登録し、**Tes
 
 最初の接続では、Orca が中継用のプログラムをコンテナに入れるため、時間がかかることがある。
 
-## Orca で Claude Code を起動するときの注意（Bypass Permissions）
+## Orca で Claude Code を起動するときの権限の設定
 
-Orca は初期設定で、Claude Code を Bypass Permissions モード（`--dangerously-skip-permissions`）で起動しようとする。
-次の準備がそろうまでは、Orca の Agent の設定から Bypass Permissions を外し、許可確認ありで起動する。
+Orca は初期設定で、Claude Code を許可確認を省略するモード（`--dangerously-skip-permissions`）で起動しようとする。
+起動のモードは Settings → Agents の **Agent Permissions** で選ぶ（Manual・Auto・Yolo。Yolo が許可確認の省略）。どれを選ぶかは [ADR-0010](../adr/0010-claude-code-permissions.md) のモードの使い分けに従う。
 
-- 作業中の変更がコミットされている
+| 時期 | Agent Permissions |
+|---|---|
+| ハーネスの設定（`.claude/settings.json`・`.claude/hooks/` など）を守る deny が入る前 | Manual |
+| 入った後 | Auto。Yolo は、ADR-0010 の条件（ハーネスの守りが許可確認の省略でも効くことを確かめた）を満たしてから |
+
+Yolo で起動する前に、次もそろえる。
+
+- 作業中の変更がコミットされ、push されている（作業のフォルダは PC 本体のフォルダと同じなので、コンテナの中で消すと PC 本体からも消える）
 - コンテナの中の git の名前とメールアドレスが設定されている（[環境構築](setup.md) の 4.2）
-- `.claude/settings.json` の deny（`.env` の読み取り、`terraform apply` など）が、実際に止めることを確かめてある
+
+設定は接続先のホストごとに持てる（Settings → Agents のエージェントごとの Command・Arguments は、ワークスペースを動かすホストの設定が使われる）。ただし Agent Permissions はアプリ全体の設定なので、ほかのホストやリポジトリにも効く。
 
 ## 作業ツリーの場所
 
