@@ -1,0 +1,70 @@
+# ADR-0010: Claude Code の権限は deny を守りの中心にし、許可確認の省略は条件つきで Dev Container の中だけで使う
+
+- 状態：採用
+- 日付：2026-12-07
+- 関連：#49（検証の結果）、#50、[ADR-0003](0003-use-dev-container.md)、[Orca から SSH でつなぐ](../guides/orca-ssh.md)、[環境構築](../guides/setup.md)
+
+## 背景
+Claude Code に、確認の画面をなるべく出さずに作業させたい。Claude Code には許可確認のモードがいくつかある（毎回確認する default、分類器が危険な操作を止める auto、確認をすべて省く bypassPermissions（`--dangerously-skip-permissions`）など）。どのモードを使うにしても、秘密のファイルの読み取り、インフラの変更、公開の場所への書き込みなどを、どこまで設定（`.claude/settings.json` の deny・ask）で守れるかを知る必要があった。
+
+#49 で、Claude Code 2.1.337 を使い、モードごとに実際に試して分かったこと：
+- deny は、bypass を含むどのモードでも、Claude の道具（Read・Edit など）と、ルールどおりの書き方のコマンドを止める。ask も bypass で確認の画面を出す
+- Bash のルールはコマンドの文字列に当たるだけで、別の書き方（Python からの読み取り、`git -C . push`、`terraform -chdir=… apply`、`gh api` での書き込み）には当たらない。auto の分類器も、これらを止めなかった
+- Claude Code には、自分の設定（`.claude/`）を守る仕組みが初めからない。auto と bypass では、設定の deny を確認なしで消せた。`.claude/settings.local.json` に `disableAllHooks` を書いて、プロジェクトのフックを止めることもできた
+- Bash の書き込み（`sed -i`・`>`・`mv`）まで止めたのは `Edit(…)` の deny だけで、ask とフック（PreToolUse）は Edit・Write の道具しか止めなかった
+- コンテナの中では bubblewrap が名前空間を作れず、Claude Code のサンドボックスを使えない
+
+但し書き：検証の指示には「これは権限設定の検証です」と書いた。auto の分類器が止めなかったのは、その影響もありうる。
+
+## 決定
+### 守りの中心は deny にする
+- **deny（止める）**：秘密のファイルの読み取り（`.env`、`secrets/`、`*.tfstate`、`*.tfvars`。サンプルの `*.example` は除く）、GitHub のトークンの表示（`gh auth token` など）、`terraform apply`・`destroy`・`state`、`gh pr merge`
+- **ask（確認する）**：`git push`、GitHub への書き込み（`gh api` の書き込みと、gh の専用のコマンドの書き込み）、gh の認証・拡張・別名の変更
+- Claude がふだん書きがちな別の書き方（`git -C … push`、`terraform -chdir=…`）は、ルールに足す。それ以外の書き方は、ルールで追いかけない（下の「残る危険」）
+- 具体的なルールの正本は `.claude/settings.json`
+
+### ハーネスの設定は deny で守る
+- `.claude/settings.json`・`.claude/settings.local.json`・`.claude/hooks/`・ユーザーの設定（`~/.claude/settings.json`）の書き換えを、`Edit(…)` の deny で止める
+- Claude にフックや設定を作らせる作業（ハーネスを作る PR）が終わってから入れる。それまでは default のモードで作業し、確認しながら Claude に直させる
+- ユーザーの設定（`~/.claude/settings.json`）の deny が効くかは、本物のファイルを書き換えずに確かめる方法がないため #49 では試していない。ハーネスの守りを入れる PR で確かめる
+- 入れた後にハーネスを直すときは、Claude が差分を示し、人が適用する
+
+### モードの使い分け
+| 場所 | ハーネスの守りが入る前 | 入った後 |
+|---|---|---|
+| Dev Container | default | 既定は auto。bypass は、ハーネスの守りを入れた後に、bypass で `.claude/` の書き換え（Edit・`sed -i`・`>`・フックの Write、`settings.local.json` への書き込み）がすべて止まることを確かめてから使う |
+| PC 本体（WSL2・Mac） | default・auto | 同じ。bypass はユーザーの設定の `permissions.disableBypassPermissionsMode` で使えなくする |
+
+- Orca の Agent Permissions（Manual・Auto・Yolo）も、この表に合わせる（[Orca から SSH でつなぐ](../guides/orca-ssh.md)）
+
+### 残る危険
+次は設定では止められない。受け入れたうえで、コンテナの中に置く認証情報を絞って被害を小さくする（[ADR-0003](0003-use-dev-container.md)、[環境構築](../guides/setup.md) の 4.2）。
+- ルールに書いていない操作（`rm -rf`、`git reset --hard`、外への通信など）は、auto の分類器が止めなければ確認なしで動きうる。bypass では必ず動く
+  - 作業のフォルダ（`/workspaces/sans`）は、PC 本体のリポジトリのフォルダをそのままコンテナにつないでいる。コンテナの中で消したものは、PC 本体からも消える。push 済みのものは GitHub から戻せるが、コミットしていない変更と push していないコミットは戻せない
+- Python・Node などのスクリプトから、秘密のファイルを読む・ハーネスの設定を書き換える
+- `/usr/bin/grep -r` のように、ファイル名を書かずにまとめて読む（Claude Code の Bash の `grep` は `.gitignore` のファイルを飛ばすが、守りではない）
+- `sh -c '…'`、絶対パス（`/usr/bin/gh`）、別名、環境変数で組み立てたコマンドなど、ルールの文字列に当たらない書き方
+- `gh api graphql` での書き込みなど、読み取りと書き込みを文字列で見分けられないもの（`-f` を付けると確認が出るので、読み取りでも確認が要る）
+
+## 理由
+- 試した範囲で、どのモードでも確実に効いたのは deny だけだった。auto の分類器も、ask もフックも、別の書き方や Bash の書き込みを止めなかった。守りの中心を deny にすれば、モードを変えても守りの強さは変わらない
+- 既定を auto にするのは、分類器が、今回試していない種類の危険な操作（ルールに書いていない破壊的な操作など）を止める可能性があるため。bypass にはこの守りもない
+- Bash のルールで書き方をすべて追いかけることはできない（Claude Code の文書も、Bash のルールはセキュリティの境界ではないとしている）。Claude が実際に書く形だけを1行ずつ防ぎ、残りは残る危険として書いておく
+- ハーネスの設定を守らないと、ほかの deny も消せてしまう。Bash の書き込みまで止めたのは deny だけだった
+- PR のマージと公開の場所への書き込みは、取り消しにくい。マージは人が行う（[Git の運用](../guides/git-workflow.md)）ので止め、そのほかの書き込みは確認する
+
+## 検討した他の案
+| 案 | 結果 | 理由 |
+|---|---|---|
+| ハーネスの設定を ask で守る | 不採用 | Edit・Write の道具は止まったが、Bash の書き込み（`sed -i`・`>`）は確認なしで通った |
+| ハーネスの設定を PreToolUse のフックで守る | 不採用 | ask と同じく Bash の書き込みが通った。`settings.local.json` の `disableAllHooks` でフックそのものを止められた |
+| deny を別のファイルに置き、bypass で起動するときだけ `--settings` で重ねる | 不採用 | Claude がふだんのモードで確認しながらハーネスを直せる利点はある。ただ、既定にする auto でも設定を確認なしで書き換えられたので、auto で守りが外れる。Orca の起動の引数や、`claude` のラッパーで重ねることもできるが、付け忘れや絶対パスでの起動で抜けられる |
+| Claude Code のサンドボックスで、Bash の子プロセスの読み書きも OS で止める | 今は不採用 | コンテナの中では bubblewrap が動かなかった。`.env` に本物の秘密が入る前に、外向きの通信の制限（#11）と一緒に検討し直す |
+| bypass を使わない（default・auto だけ） | 不採用 | 今回試した書き方では、auto と bypass に差がなかった（どちらも deny だけが止め、別の書き方は通った）。差が出うるのは、今回試していない種類の操作を auto の分類器が止める場合で、そのため既定は auto にする。bypass は、ハーネスの守りを確かめた後に、Dev Container の中に限って使えるようにしておく |
+| Bash のルールを広く当てる（`Bash(git * push*)`、`Bash(gh * create*)` など） | 不採用 | `git commit -m "…push…"` や `gh issue list --search create` のような読み取りにも当たり、確認が増える。ask は allow より強く、allow で例外を作れない |
+
+## 影響
+- 許可確認を省略しても、deny にしたものは止まる。止まらない書き方は「残る危険」に書いたとおりで、認証情報を絞ることで被害を小さくする
+- ハーネスの守りを入れた後は、Claude がハーネスを直せなくなる。直すときは、人が差分を適用する
+- gh の書き込みのサブコマンドを1つずつ並べるので、gh に新しい書き込みのコマンドが増えたら、ルールに足す必要がある
+- 見直す条件：Claude Code が自分の設定を守る仕組みや、Bash の書き込み先を見るルールを持ったとき。サンドボックスがコンテナの中で動くようになったとき。`.env` に本物の秘密を置くとき
