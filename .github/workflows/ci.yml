@@ -58,6 +58,47 @@ jobs:
       - name: Gitleaks (all history)
         run: prek run --stage manual gitleaks-full
 
+  # 重複したコードを調べる（基準は ADR-0009）。数十ミリ秒で終わるので、変更の判定をせずに毎回動かす
+  jscpd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # prek の版の正本は package.json
+      - name: Read prek version
+        id: prek
+        run: echo "version=$(jq -r '.devDependencies["@j178/prek"]' package.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+        with:
+          prek-version: ${{ steps.prek.outputs.version }}
+          install-only: true
+
+      # jscpd の版は .pre-commit-config.yaml の rev の1か所にするため、prek から動かす。
+      # --verbose：基準を下回って成功したときも、見つかった重複の一覧をログに出す
+      - name: jscpd
+        run: prek run --stage manual jscpd --verbose
+
+      # 基準を下回っていても重複の一覧を見られるよう、毎回ジョブの要約に書く（ADR-0009）
+      - name: Write summary
+        if: always()
+        run: |
+          report=jscpd-report/jscpd-report.json
+          [ -f "${report}" ] || exit 0
+          {
+            echo "## 重複したコード（jscpd）"
+            jq -r '.statistics.total | "重複した行：\(.duplicatedLines) / \(.lines) 行（\(.percentage * 100 | round / 100)%）、重複：\(.clones) 件"' "${report}"
+            if [ "$(jq '.duplicates | length' "${report}")" -gt 0 ]; then
+              echo
+              echo "| 1つ目 | 2つ目 | 行数 |"
+              echo "|---|---|---|"
+              jq -r '.duplicates[] | "| `\(.firstFile.name)` \(.firstFile.start)-\(.firstFile.end) | `\(.secondFile.name)` \(.secondFile.start)-\(.secondFile.end) | \(.lines) |"' "${report}"
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+
   api:
     needs: changes
     if: needs.changes.outputs.api == 'true'
@@ -297,7 +338,7 @@ jobs:
   # 必須チェックはこのジョブだけにする（docs/guides/github-ruleset.md）
   all-checks-passed:
     if: always()
-    needs: [changes, gitleaks, api, web, e2e, images]
+    needs: [changes, gitleaks, jscpd, api, web, e2e, images]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

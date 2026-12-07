@@ -1,0 +1,18 @@
+{
+  "path": ["."],
+  "format": ["python", "typescript", "tsx"],
+  "minLines": 5,
+  "minTokens": 50,
+  "threshold": 3,
+  "ignore": [
+    "**/node_modules/**",
+    "**/.venv/**",
+    "**/dist/**",
+    "**/*.gen.ts",
+    "packages/api-client/src/client/**",
+    "apps/api/migrations/versions/**"
+  ],
+  "reporters": ["console", "json"],
+  "output": "jscpd-report",
+  "gitignore": true
+}

@@ -27,6 +27,17 @@ repos:
         stages: [manual]
         always_run: true
 
+  - repo: https://github.com/kucherenko/jscpd
+    rev: b82d84186389590fed0813d005391f3b8147dcfa # frozen: v5.4.3
+    hooks:
+      # CI 用：重複したコードを調べる（基準は ADR-0009、設定は .jscpd.json）。
+      # コミット前には動かさない。ステージしたファイルだけでは、ほかのファイルとの重複を調べられないため
+      - id: jscpd
+        stages: [manual]
+        pass_filenames: false
+        always_run: true
+        args: [--config, .jscpd.json, --no-tips]
+
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8 # frozen: v4.5.0
     hooks:
