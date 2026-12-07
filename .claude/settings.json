@@ -4,10 +4,13 @@
   },
   "permissions": {
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(!**/.env.example)",
       "Read(./secrets/**)",
       "Read(./**/*.tfstate*)",
+      "Read(**/*.tfvars)",
+      "Read(!**/*.tfvars.example)",
       "Bash(terraform apply*)",
       "Bash(terraform destroy*)",
       "Bash(terraform state *)",
