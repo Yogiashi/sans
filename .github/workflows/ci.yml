@@ -96,7 +96,7 @@ jobs:
       # uv の版の正本は .devcontainer/Dockerfile
       - name: Read uv version
         id: uv
-        run: echo "version=$(sed -n 's|.*ghcr.io/astral-sh/uv:\([0-9.]*\) .*|\1|p' ../../.devcontainer/Dockerfile)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(sed -n 's|.*ghcr.io/astral-sh/uv:\([0-9.]*\)@.*|\1|p' ../../.devcontainer/Dockerfile)" >> "$GITHUB_OUTPUT"
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
@@ -211,11 +211,11 @@ jobs:
         with:
           persist-credentials: false
 
-      # uv の版は .devcontainer/Dockerfile と apps/api/Dockerfile の2か所に書くため、食い違いを止める
+      # uv の版は .devcontainer/Dockerfile と apps/api/Dockerfile の2か所に書くため、食い違いを止める（版と digest の両方）
       - name: Check uv version
         run: |
-          devcontainer="$(sed -n 's|.*ghcr.io/astral-sh/uv:\([0-9.]*\).*|\1|p' .devcontainer/Dockerfile)"
-          api="$(sed -n 's|.*ghcr.io/astral-sh/uv:\([0-9.]*\)@.*|\1|p' apps/api/Dockerfile)"
+          devcontainer="$(sed -n 's|^FROM ghcr.io/astral-sh/uv:\([^ ]*\) .*|\1|p' .devcontainer/Dockerfile)"
+          api="$(sed -n 's|^FROM ghcr.io/astral-sh/uv:\([^ ]*\) .*|\1|p' apps/api/Dockerfile)"
           echo "Dev Container: ${devcontainer} / api のイメージ: ${api}"
           [ -n "${devcontainer}" ] && [ "${devcontainer}" = "${api}" ]
 

@@ -1,6 +1,10 @@
+# uv の版は apps/api/Dockerfile と同じにする（CI の images のジョブで確かめる）。
+# COPY --from=<イメージ> ではなく段階にするのは、Dependabot が FROM の版と digest を上げられるため（ADR-0008）
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
+
 FROM mcr.microsoft.com/devcontainers/base:trixie
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
+COPY --from=uv /uv /uvx /usr/local/bin/
 
 # Orca のリモートのターミナル（node-pty）は、Linux ではソースからビルドされるため C++ コンパイラが要る
 RUN apt-get update \
