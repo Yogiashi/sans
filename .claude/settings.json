@@ -14,6 +14,9 @@
       "Bash(terraform apply*)",
       "Bash(terraform destroy*)",
       "Bash(terraform state *)",
+      "Bash(terraform -chdir* apply*)",
+      "Bash(terraform -chdir* destroy*)",
+      "Bash(terraform -chdir* state *)",
       "Bash(gh pr merge*)",
       "Bash(gh auth token*)",
       "Bash(gh auth status*--show-token*)",
@@ -21,6 +24,7 @@
     ],
     "ask": [
       "Bash(git push *)",
+      "Bash(git -C * push*)",
       "Bash(gh api *-X*)",
       "Bash(gh api *--method*)",
       "Bash(gh api * -f*)",
