@@ -1,0 +1,113 @@
+# 依存パッケージの更新の PR を作る。方針と理由は docs/adr/0008-dependency-updates.md、PR の見方は docs/guides/dependency-updates.md
+# どの種類も同じ形にする：週1回（月曜 9時、日本時間）、minor・patch を1つの PR にまとめ、major は1つずつ別の PR、公開から7日待つ。
+# YAML のアンカー（&・*）は Dependabot が読めない（dependabot-core#1582）ため、同じ設定を種類ごとに書き並べる
+version: 2
+
+updates:
+  - package-ecosystem: uv
+    directory: /apps/api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      uv:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # pnpm のワークスペース全体（apps/web、packages/api-client を含む）
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories:
+      - /apps/api
+      - /apps/web
+      - /.devcontainer
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      # uv は .devcontainer と apps/api の2か所にあり、食い違うと CI で止まるため、major も含めて1つの PR にする。
+      # group-by: dependency-name がないと、フォルダごとに別の PR になる。分かれたときの手順は docs/guides/dependency-updates.md。
+      # グループは上から順に当てはめるので、下の docker より先に書く
+      uv-image:
+        patterns: ["*astral-sh/uv"]
+        group-by: dependency-name
+      docker:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Dev Container の Feature（Feature に渡す version の値は上げない。月1回手で確かめる）
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      devcontainers:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # .pre-commit-config.yaml の rev（コミットの SHA と # frozen: のコメント）。repo: local・builtin は対象外
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      pre-commit:
+        patterns: ["*"]
+        update-types: [minor, patch]
