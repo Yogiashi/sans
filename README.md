@@ -29,6 +29,8 @@ devcontainer up --workspace-folder .
 | E2E | Playwright（Chromium・WebKit） |
 | API クライアント | Hey API（OpenAPI から生成） |
 | コンテナイメージ | Docker（api：uv が入れた Python、web：nginx） |
+| リポジトリ全体のチェック | Gitleaks（秘密情報）、jscpd（重複したコード） |
+| 依存パッケージの更新 | Dependabot |
 
 ## ディレクトリ構成
 
@@ -41,4 +43,4 @@ devcontainer up --workspace-folder .
 | `.devcontainer/` | 開発環境（Dev Container）の定義 |
 | `docs/` | 仕様書（`specs/`）、設計判断の記録（`adr/`）、ガイド（`guides/`） |
 | `.claude/` | Claude Code の設定とルール |
-| `.github/` | GitHub の設定（CI のワークフロー（`workflows/`）、PR テンプレートなど） |
+| `.github/` | GitHub の設定（CI のワークフロー（`workflows/`）、Dependabot の設定、PR テンプレートなど） |

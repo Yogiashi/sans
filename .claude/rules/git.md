@@ -11,3 +11,4 @@
 - コミット・PR・Issue に根拠を示すときは、公開していない依頼書（`.private/`）ではなく、リポジトリ内の ADR・仕様書・Issue を示す。人との会話で決まったことは、先に ADR か Issue に残してから参照する
 - レビューの指摘への修正は `git commit --fixup` で作り、`git rebase --autosquash`（非対話）で元のコミットにまとめる
 - PR は1つのまとまった変更にする。説明は `.github/pull_request_template.md` に沿って書く。PR のタイトルも Conventional Commits にする
+- 本体のコードが400行を超える PR（CI の pr-size のジョブが警告する）は、PR の説明に分けなかった理由を書く
