@@ -13,6 +13,34 @@
 
 Windows では、リポジトリを `/mnt/c` の下（Windows 側のフォルダ）に置かない。ファイルの読み書きが遅くなるため。
 
+### PC 本体でも Claude Code を使う場合
+
+許可確認を省略するモード（`--dangerously-skip-permissions`）は、Dev Container の中でだけ使う（[ADR-0003](../adr/0003-use-dev-container.md)、[ADR-0010](../adr/0010-claude-code-permissions.md)）。PC 本体（WSL2・Mac）では使えないように、PC 本体のユーザーの設定（`~/.claude/settings.json`）の `permissions` に `"disableBypassPermissionsMode": "disable"` を足す。
+
+ファイルがないときは、次の内容で作る。
+
+```json
+{
+  "permissions": {
+    "disableBypassPermissionsMode": "disable"
+  }
+}
+```
+
+ファイルがすでにあるときは、上の内容で上書きしない（ほかの設定が消える）。今の設定を残したまま1項目だけ足すには、PC 本体で次を実行する。`jq` がなければ先に入れる（WSL は `sudo apt install jq`、Mac は `brew install jq`）。`permissions` がなければ作られる。
+
+```bash
+cp ~/.claude/settings.json ~/.claude/settings.json.bak
+jq '.permissions.disableBypassPermissionsMode = "disable"' ~/.claude/settings.json > ~/.claude/settings.json.tmp \
+  && mv ~/.claude/settings.json.tmp ~/.claude/settings.json
+```
+
+`jq` が失敗したとき（今の設定に書き間違いがある、など）は、`settings.json` は変わらない。`settings.json.tmp` が残っていれば消す。
+
+エディタで直す場合は、`permissions` の中（なければ一番外の `{ }` の中に `"permissions": { }` を作る）に `"disableBypassPermissionsMode": "disable"` を足す。
+
+足したあとに `claude --dangerously-skip-permissions` で起動すると、許可確認を省略しないモードで開く。この設定は PC 本体のユーザーの設定にだけ書き、リポジトリの `.claude/settings.json` には書かない（Dev Container の中でも同じファイルを読むため）。
+
 ## 1. devcontainer CLI を入れる
 
 公式のスクリプトで入れる。**Node.js を先に入れる必要はない**（スクリプトが CLI 専用の Node.js を一緒に入れる）。WSL と Mac で同じ手順。
