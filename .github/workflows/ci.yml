@@ -99,6 +99,23 @@ jobs:
             fi
           } >> "${GITHUB_STEP_SUMMARY}"
 
+  # PR の本体のコードの行数を数え、400行を超えたら警告する（止めない。ADR-0009）
+  pr-size:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PR の base のコミットと比べるため、履歴をすべて取る（浅いとスクリプトがエラーで止まる）
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check PR size
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash .github/scripts/check-pr-size.sh "${BASE_SHA}"
+
   api:
     needs: changes
     if: needs.changes.outputs.api == 'true'
@@ -338,7 +355,7 @@ jobs:
   # 必須チェックはこのジョブだけにする（docs/guides/github-ruleset.md）
   all-checks-passed:
     if: always()
-    needs: [changes, gitleaks, jscpd, api, web, e2e, images]
+    needs: [changes, gitleaks, jscpd, pr-size, api, web, e2e, images]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
