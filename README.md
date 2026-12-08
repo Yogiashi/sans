@@ -42,5 +42,5 @@ devcontainer up --workspace-folder .
 | `e2e/` | E2E テスト（Playwright） |
 | `.devcontainer/` | 開発環境（Dev Container）の定義 |
 | `docs/` | 仕様書（`specs/`）、設計判断の記録（`adr/`）、ガイド（`guides/`） |
-| `.claude/` | Claude Code の設定とルール |
+| `.claude/` | Claude Code の設定、ルール、フック |
 | `.github/` | GitHub の設定（CI のワークフロー（`workflows/`）、Dependabot の設定、PR テンプレートなど） |
