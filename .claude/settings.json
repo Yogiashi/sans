@@ -158,5 +158,9 @@
       "Bash(gh alias set*)",
       "Bash(gh alias import*)"
     ]
+  },
+  "skillOverrides": {
+    "code-review": "user-invocable-only",
+    "simplify": "user-invocable-only"
   }
 }
