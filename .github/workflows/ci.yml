@@ -99,6 +99,29 @@ jobs:
             fi
           } >> "${GITHUB_STEP_SUMMARY}"
 
+  # シェルのスクリプトを確かめる。数秒で終わるので、変更の判定をせずに毎回動かす
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # prek の版の正本は package.json
+      - name: Read prek version
+        id: prek
+        run: echo "version=$(jq -r '.devDependencies["@j178/prek"]' package.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+        with:
+          prek-version: ${{ steps.prek.outputs.version }}
+          install-only: true
+
+      # ShellCheck の版は .pre-commit-config.yaml の rev の1か所にするため、prek から動かす
+      - name: ShellCheck
+        run: prek run shellcheck --all-files
+
   # PR の本体のコードの行数を数え、400行を超えたら警告する（止めない。ADR-0009）
   pr-size:
     if: github.event_name == 'pull_request'
@@ -356,7 +379,7 @@ jobs:
   # 必須チェックはこのジョブだけにする（docs/guides/github-ruleset.md）
   all-checks-passed:
     if: always()
-    needs: [changes, gitleaks, jscpd, pr-size, api, web, e2e, images]
+    needs: [changes, gitleaks, jscpd, shellcheck, pr-size, api, web, e2e, images]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

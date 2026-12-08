@@ -38,6 +38,13 @@ repos:
         always_run: true
         args: [--config, .jscpd.json, --no-tips]
 
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: a6564f5d57444e123433a5c9af733e3975c77229 # frozen: v0.11.0.1-1
+    hooks:
+      # コミット前は変更したシェルのスクリプトだけ、CI では --all-files ですべてを確かめる。
+      # 任意のチェック（enable）は有効にしない。書き方の好みや意図した形への指摘が中心で、誤りを見つけるものではないため
+      - id: shellcheck
+
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8 # frozen: v4.5.0
     hooks:

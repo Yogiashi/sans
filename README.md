@@ -29,7 +29,7 @@ devcontainer up --workspace-folder .
 | E2E | Playwright（Chromium・WebKit） |
 | API クライアント | Hey API（OpenAPI から生成） |
 | コンテナイメージ | Docker（api：uv が入れた Python、web：nginx） |
-| リポジトリ全体のチェック | Gitleaks（秘密情報）、jscpd（重複したコード） |
+| リポジトリ全体のチェック | Gitleaks（秘密情報）、jscpd（重複したコード）、ShellCheck（シェルのスクリプト） |
 | 依存パッケージの更新 | Dependabot |
 
 ## ディレクトリ構成
