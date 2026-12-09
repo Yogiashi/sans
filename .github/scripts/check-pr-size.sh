@@ -10,7 +10,8 @@ summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 # 数える場所。infra/ はまだないが、作ったときに数え忘れないよう先に入れておく
 counted='^(apps|packages|infra)/'
-# 数えないもの（テスト、生成物、ロックファイル）
+# 数えないもの（テスト、生成物、ロックファイル）。テストのパターンの正本は .claude/hooks/stop-check.sh の
+# api_test_re・web_test_re・e2e_test_re で、ここはそれに合わせる
 excluded='(^apps/api/tests/|^apps/web/src/(test|mocks)/|\.test\.tsx?$|\.spec\.ts$|^packages/api-client/src/client/|\.gen\.ts$|^packages/api-client/openapi\.json$|^apps/api/migrations/versions/|(^|/)(uv\.lock|pnpm-lock\.yaml|devcontainer-lock\.json|\.terraform\.lock\.hcl)$)'
 
 if ! git cat-file -e "${base_sha}^{commit}" 2>/dev/null; then
