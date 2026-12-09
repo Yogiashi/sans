@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Code の Stop のフック。作業を終える前に、変更に応じて型チェックと関係する単体テストを動かす。
-# 時機と時間の目安（30秒）は ADR-0011。
+# 時機と時間の目安（30秒）は ADR-0011。テストのファイルだけが変わった領域では何も動かさない（ADR-0012）。
 # 終了コード：2＝失敗（stderr を Claude に渡し、作業を続けさせる）、0＝通った・飛ばした・あきらめた・時間切れ。
 # あきらめた・時間切れのときは、stdout の JSON（systemMessage）で利用者に知らせる。
 #
@@ -45,35 +45,47 @@ while IFS= read -r f; do
   [[ -n "${f}" && -e "${f}" ]] && changed+=("${f}")
 done <<< "${all_changed}"
 
-# テストのファイルのパターンは .github/scripts/check-pr-size.sh の除外と合わせる
+# テストのファイルのパターンの正本はここ。.github/scripts/check-pr-size.sh の除外も、これに合わせる
 api_test_re='^apps/api/tests/'
 web_test_re='(\.test\.tsx?$|^apps/web/src/(test|mocks)/)'
+e2e_test_re='\.spec\.ts$'
 
-api_src=() api_tests=() api_all=false
-web_src=() web_tests=() api_client=false e2e=false
+api_src=() api_tests=() conftest=false api_deps=false
+web_src=() web_tests=() api_client=false
+# e2e のうち、テストのファイルでないもの（補助のファイル、Playwright の設定）が変わったか
+e2e_non_test=false
 for f in "${changed[@]}"; do
   case "${f}" in
-    apps/api/tests/conftest.py | apps/api/pyproject.toml | apps/api/uv.lock) api_all=true ;;
+    apps/api/tests/conftest.py) conftest=true ;;
+    apps/api/pyproject.toml | apps/api/uv.lock) api_deps=true ;;
   esac
   if [[ "${f}" =~ ^apps/api/.*\.py$ ]]; then
     if [[ "${f}" =~ ${api_test_re} ]]; then api_tests+=("${f}"); else api_src+=("${f}"); fi
   elif [[ "${f}" =~ ^(apps/web|packages)/.*\.tsx?$ ]]; then
-    if [[ "${f}" =~ ${web_test_re} ]]; then web_tests+=("${f}"); else web_src+=("${f}"); fi
-    [[ "${f}" == packages/api-client/* ]] && api_client=true
+    if [[ "${f}" =~ ${web_test_re} ]]; then
+      web_tests+=("${f}")
+    else
+      web_src+=("${f}")
+      [[ "${f}" == packages/api-client/* ]] && api_client=true
+    fi
   elif [[ "${f}" =~ ^(e2e/.*\.ts|playwright\.config\.ts)$ ]]; then
-    e2e=true
+    [[ "${f}" =~ ${e2e_test_re} ]] || e2e_non_test=true
   fi
 done
 
+# 型チェックとテストは、領域（api・web・e2e）ごとに、テストのファイルでないもの（ソース、依存、設定、
+# E2E の補助）が変わったときだけ動かす。テストのファイルだけが変わった領域（テストを先に書いた直後）では、
+# まだない関数の import による型の誤りと、テストの失敗が正しい状態のため。止めると、開発者が結果を見る前に
+# 実装が始まってしまう。その領域の実装を始めれば、そのときに動く（ADR-0012）
 has_api=false has_web=false
-if (( ${#api_src[@]} + ${#api_tests[@]} > 0 )) || [[ "${api_all}" == true ]]; then
+if ((${#api_src[@]} > 0)) || [[ "${api_deps}" == true ]]; then
   has_api=true
 fi
-if (( ${#web_src[@]} + ${#web_tests[@]} > 0 )); then
+if ((${#web_src[@]} > 0)); then
   has_web=true
 fi
-# チェックの対象がない（文書だけの変更など）
-[[ "${has_api}" == true || "${has_web}" == true || "${e2e}" == true ]] || exit 0
+# 動かすものがない（文書だけの変更、テストのファイルだけの変更など）
+[[ "${has_api}" == true || "${has_web}" == true || "${e2e_non_test}" == true ]] || exit 0
 
 state="$(git rev-parse --git-path claude-stop-check)"
 mkdir -p "${state}"
@@ -145,11 +157,12 @@ check() {
 }
 rm -f "${state}/failures.tmp"
 
-# 関係する api のテスト。テストのファイルだけが変わったとき（テストを先に書いた直後で、失敗が正しい状態）は動かさない
+# 関係する api のテスト。api のソースか依存が変わったときだけ動かす（上と同じ理由）。
+# そのとき、依存か conftest.py も変わっていれば、すべてのテストを動かす
 api_test_targets=()
-if [[ "${api_all}" == true ]]; then
+if [[ "${has_api}" == true && ("${api_deps}" == true || "${conftest}" == true) ]]; then
   api_test_targets=(tests)
-elif ((${#api_src[@]} > 0)); then
+elif [[ "${has_api}" == true ]]; then
   for f in "${api_src[@]}"; do
     rel="${f#apps/api/}"
     case "${rel}" in
@@ -180,13 +193,11 @@ fi
 if [[ "${has_web}" == true ]]; then
   check "web の型チェック" pnpm --filter @sans/web typecheck
   [[ "${api_client}" == true ]] && check "api-client の型チェック" pnpm --filter @sans/api-client typecheck
-  if ((${#web_src[@]} > 0)); then
-    web_targets=()
-    for f in "${web_src[@]}" "${web_tests[@]}"; do web_targets+=("../../${f}"); done
-    check "vitest" pnpm --filter @sans/web exec vitest related --run --passWithNoTests "${web_targets[@]}"
-  fi
+  web_targets=()
+  for f in "${web_src[@]}" "${web_tests[@]}"; do web_targets+=("../../${f}"); done
+  check "vitest" pnpm --filter @sans/web exec vitest related --run --passWithNoTests "${web_targets[@]}"
 fi
-[[ "${e2e}" == true ]] && check "e2e の型チェック" pnpm typecheck:e2e
+[[ "${e2e_non_test}" == true ]] && check "e2e の型チェック" pnpm typecheck:e2e
 
 if ((${#failures[@]} > 0)); then
   write_state blocked
