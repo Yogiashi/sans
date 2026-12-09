@@ -93,10 +93,11 @@ Orca の **Settings → SSH → Add Target** で次のように登録し、**Tes
 Orca は初期設定で、Claude Code を許可確認を省略するモード（`--dangerously-skip-permissions`）で起動しようとする。
 起動のモードは Settings → Agents の **Agent Permissions** で選ぶ（Manual・Auto・Yolo。Yolo が許可確認の省略）。どれを選ぶかは [ADR-0010](../adr/0010-claude-code-permissions.md) のモードの使い分けに従う。
 
-| 時期 | Agent Permissions |
+| Agent Permissions | 使うとき |
 |---|---|
-| ハーネスの設定（`.claude/settings.json`・`.claude/hooks/` など）を守る deny が入る前 | Manual |
-| 入った後 | Auto。Yolo は、ADR-0010 の条件（ハーネスの守りが許可確認の省略でも効くことを確かめた）を満たしてから |
+| Auto | 既定 |
+| Yolo | Dev Container の中でだけ使ってよい。`.claude/` の中のハーネスの設定を、ルールどおりの書き方（Edit・`sed -i`・`>` など）で書き換えるのを、許可確認の省略でも deny が止めることを確かめた。確かめた範囲と残る危険は ADR-0010 の追記 |
+| Manual | 1つずつ確かめながら進めたいとき |
 
 Yolo で起動する前に、次もそろえる。
 
