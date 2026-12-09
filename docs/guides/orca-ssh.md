@@ -93,23 +93,27 @@ Orca の **Settings → SSH → Add Target** で次のように登録し、**Tes
 Orca は初期設定で、Claude Code を許可確認を省略するモード（`--dangerously-skip-permissions`）で起動しようとする。
 起動のモードは Settings → Agents の **Agent Permissions** で選ぶ（Manual・Auto・Yolo。Yolo が許可確認の省略）。どれを選ぶかは [ADR-0010](../adr/0010-claude-code-permissions.md) のモードの使い分けに従う。
 
+どのモードでも、Claude Code は作業ツリー（またはリポジトリ）のいちばん上で始める。サブのフォルダ（`apps/api` など）で始めると、プロジェクトの設定（`.claude/settings.json`）の deny・ask・フックが読まれないため（確かめた範囲と残る危険は ADR-0010 の追記）。
+
 | Agent Permissions | 使うとき |
 |---|---|
 | Auto | 既定 |
-| Yolo | Dev Container の中でだけ使ってよい。`.claude/` の中のハーネスの設定を、ルールどおりの書き方（Edit・`sed -i`・`>` など）で書き換えるのを、許可確認の省略でも deny が止めることを確かめた。確かめた範囲と残る危険は ADR-0010 の追記 |
+| Yolo | Dev Container の中でだけ使ってよい。`.claude/` の中のハーネスの設定を、ルールどおりの書き方（Edit・`sed -i`・`>` など）で書き換えるのを、許可確認の省略でも deny が止めることを確かめた。ただし、いちばん上で始めたときに限る。作業ツリー同士の書き換えを止めているのは、開発者のユーザーの設定だけ（#65）。確かめた範囲と残る危険は ADR-0010 の追記 |
 | Manual | 1つずつ確かめながら進めたいとき |
 
 Yolo で起動する前に、次もそろえる。
 
 - 作業中の変更がコミットされ、push されている（作業のフォルダは PC 本体のフォルダと同じなので、コンテナの中で消すと PC 本体からも消える）
 - コンテナの中の git の名前とメールアドレスが設定されている（[環境構築](setup.md) の 4.2）
+- 作業ツリーのいちばん上で始める（上のとおり）
+- 作業ツリー同士の書き換え（ある作業ツリーのセッションから、ほかの作業ツリーや `/workspaces/sans` のハーネスの設定を書き換えること）を止めているのは、開発者のユーザーの設定（`~/.claude/settings.json`）の絶対パスの deny だけ。ユーザーの設定はリポジトリに入らないので、この手当てのないコンテナでは止まらない（ADR-0010 の追記、#65）
 
 設定は接続先のホストごとに持てる（Settings → Agents のエージェントごとの Command・Arguments は、ワークスペースを動かすホストの設定が使われる）。ただし Agent Permissions はアプリ全体の設定なので、ほかのホストやリポジトリにも効く。
 
 ## 作業ツリーの場所
 
 - Orca は作業ツリーを `/home/vscode/orca/workspaces/<リポジトリ名>/<作業ツリー名>` に作る。作業中に一時的な作業ツリー（`.orca-preparing/...`）ができることもある
-- 場所は Orca の Settings → General の「Workspace directory」で変えられる。「Apply to」で接続先のホストを選ぶと、そのホストだけの設定にできる。このリポジトリでは初期値のまま使う
+- 場所は Orca の Settings → General の「Workspace directory」で変えられる。「Apply to」で接続先のホストを選ぶと、そのホストだけの設定にできる。このリポジトリでは初期値のまま使う（変えると、開発者のユーザーの設定に作業ツリーの場所を絶対パスで書いた deny が外れる。ADR-0010 の追記）
 - この Dev Container では `/home/vscode/orca` を名前付きボリュームにしているので、コンテナを作り直しても作業ツリーは残る
 - ボリュームまで消して作り直したとき（[環境構築](setup.md) の「完全に作り直す」）は、作業ツリーの中身も消える。リポジトリの `.git` には作業ツリーの記録が残るので、`/workspaces/sans` で `git worktree prune` を実行して片付ける
 - 作業ツリーには、コミットしていないファイル（`.private/` など）はコピーされない。依頼書と計画は `/workspaces/sans/.private/` を絶対パスで読む（`CLAUDE.md`）

@@ -122,6 +122,8 @@ devcontainer up --workspace-folder .
 devcontainer exec --workspace-folder . claude
 ```
 
+Claude Code はリポジトリ（または作業ツリー）のいちばん上で始める（理由は [Orca から SSH でつなぐ](orca-ssh.md) の「Orca で Claude Code を起動するときの権限の設定」）。
+
 起動したら `/login` でログインする。ログイン情報と設定は名前付きボリューム（`~/.claude`）に保存され、作り直しても残る。
 
 Claude Code はアカウントやプロジェクトの設定を `~/.claude.json` に書く。ホームの直下はボリュームの外なので、Dockerfile で `~/.claude.json` を `~/.claude/.claude.json` へのリンクにしている。Claude Code が保存してもリンクのまま残り、中身はボリュームの中に書かれる（#20 で確かめた）。
