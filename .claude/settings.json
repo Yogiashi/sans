@@ -62,7 +62,11 @@
       "Edit(./.claude/settings.local.json)",
       "Edit(./.claude/hooks/**)",
       "Edit(./.claude/workflows/**)",
-      "Edit(~/.claude/settings.json)"
+      "Edit(~/.claude/settings.json)",
+      "Edit(//workspaces/sans/.claude/settings.json)",
+      "Edit(//workspaces/sans/.claude/settings.local.json)",
+      "Edit(//workspaces/sans/.claude/hooks/**)",
+      "Edit(//workspaces/sans/.claude/workflows/**)"
     ],
     "ask": [
       "Bash(git push *)",
