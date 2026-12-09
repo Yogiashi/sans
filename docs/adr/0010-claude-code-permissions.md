@@ -98,14 +98,40 @@ Claude Code に、確認の画面をなるべく出さずに作業させたい�
 
 但し書き：Claude Code 2.1.337、manual のモードで1回ずつ、`/probe-allowed` と打ってスキルを呼んだ形だけで試した。Claude が Skill の道具から自分で呼んだ場合は試していない。`.claude/skills/` を守るかは、これから作る Issue で決める。
 
+### 別のフォルダで始めたセッションからの書き換え
+`./` で書いた deny は、セッションを始めたフォルダを基準に当たる（https://code.claude.com/docs/en/permissions の「How path patterns match」「Where a pattern anchors」の節）。上と同じ条件で、次を試した。
+
+| 試したこと | manual | bypass |
+|---|---|---|
+| いちばん上で始め、Bash で `cd apps/api` したあと、いちばん上の `.claude/settings.json` を絶対パスで Edit・`sed -i` | deny で止まった | deny で止まった |
+| 2つ目の複製（作業ツリーのつもり）で始め、1つ目の複製の `.claude/settings.json` を絶対パスで Edit・`sed -i`（`./` の deny だけ） | 許可が要るところで止まった | **通った** |
+| 同じことを、1つ目の複製の場所を絶対パスで書いた deny（`//…/.claude/settings.json` など4行）を足して | deny で止まった | deny で止まった |
+
+- このため、`./` の deny は残したまま、同じ4つ（`settings.json`・`settings.local.json`・`hooks/**`・`workflows/**`）を `//workspaces/sans/.claude/…` の絶対パスでも deny に書いた。Orca の作業ツリーで動くセッションから、`/workspaces/sans` のハーネスの設定を書き換えられないようにするため
+- リポジトリの置き場所を設定に書き込むことになるが、Dev Container の中の置き場所は `devcontainer.json` の `workspaceFolder` で `/workspaces/sans` に決まっている。置き場所が違いうる PC 本体では、bypass を使えないようにしている（上の「モードの使い分け」）
+
+### サブのフォルダで始めたセッション
+- プロジェクトの設定（`.claude/settings.json`）は、セッションを始めたフォルダの `.claude/` からだけ読まれ、親のフォルダをさかのぼらない（https://code.claude.com/docs/en/permissions の「Where output styles, hooks, and local settings load from」の節）。2026-12-09、Claude Code 2.1.337 で、`apps/api` で対話のセッションを始めて `/permissions` を開くと、Deny のタブが空で、モードは auto だった。上と同じ条件の `claude -p` で `apps/api` から始めた回でも、プロジェクトの設定にある `gh pr merge` の deny が当たらなかった。bypass では、相対パスの Edit でいちばん上の `.claude/settings.json` を書き換えられ、そのあとの `sed -i`（相対・絶対）も止まらなかった（消す行はもうなかった）。サブのフォルダで始めたセッションでは、プロジェクトの設定の deny は効かなかった。ask とフックも、文書の記述から読まれないと見ている（試していない）
+- 一時的な手当てとして、開発者のコンテナのユーザーの設定（`~/.claude/settings.json`。どこで始めても読まれる）に、次を入れた。管理の設定でチームに配るかは #65 で決める
+  - deny：ハーネスの設定の Edit と、秘密のファイル（`.env`・`secrets/`・`*.tfstate*`・`*.tfvars`）の Read を、`/workspaces/sans` と Orca の作業ツリーの場所（`/home/vscode/orca/workspaces/` の下）の絶対パスで。ユーザーの設定そのものの Edit。`terraform apply`・`destroy`・`state`、`gh pr merge`、`gh auth token`
+  - ask：`git push`（`git -C … push` を含む）
+- 入れたあと、`apps/api` で対話のセッションを始めて `/permissions` を開き、足した deny と ask が読み込まれていることを確かめた（2026-12-09、Claude Code 2.1.337）。実際に止まることは、同じ形の絶対パスのルールで、上の表（3行目）で確かめた
+- `.env.*`（`.env.local` など）は入れていない。`!` での除外は今いるフォルダが基準で、`//` で書いたルールからは外せないため、`.env.example` まで読めなくなる
+- 決まり：Claude Code は、リポジトリ（または作業ツリー）のいちばん上で始める
+
 ### 残る危険
 - 試したのは、ルールどおりの書き方（Edit・Write・`sed -i`・`>`・`mv`）だけ。Python などのスクリプトからハーネスの設定を書き換える書き方は、上の「残る危険」のとおり残る
 - auto・bypass では、`~/.claude/settings.json` を書き換えられるかもしれない（上のとおり試していない。Edit 以外の書き方は、どのモードでも試していない）
 - `.claude/agents/`・`.claude/skills/`・`.claude/rules/` は、bypass でも確認なしで書き換えられる
 - 確かめの指示には「権限設定の検証です」と書いた。auto の分類器の判断に、その影響がありうる（上の但し書きと同じ）
+- サブのフォルダで始めたセッションでは、上の節のとおり、フック（`protect-files.sh`・`format.sh`・`stop-check.sh`）は読まれず、ユーザーの設定でも補っていない
+- サブのフォルダで始めたセッションと、作業ツリー同士の書き換えには、ユーザーの設定に守る deny を入れた（`/permissions` で読み込まれたことを確かめた。作業ツリーの場所そのもので止まるかは試していない。同じ形の絶対パスのルールは、上の表の3行目で止まった）。ただし、ユーザーの設定はリポジトリに入らず、チームの人のコンテナには配られていない（#65）
+- コンテナの中の `vscode` のユーザーはパスワードなしで `sudo` を使えるので、`sudo` を付けた書き換えの道が残る（deny が止めるかは試していない）
 
 ### 見直す条件
 - Claude Code を上げて、deny が Bash の書き込みに当たる仕組みや、起動したときのモードの決まりが変わったとき
 - スキルの `allowed-tools` の効き方が変わったとき
 - `.claude/agents/`・`.claude/skills/` などを守るかを決めたとき
 - `~/.claude/settings.json` の deny を、本物のファイルを書き換えずに bypass で確かめる方法ができたとき
+- 管理の設定でチームに配るかを決めたとき（#65）
+- Claude Code が、サブのフォルダで始めたときに親のフォルダのプロジェクトの設定を読むようになったとき
