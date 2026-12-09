@@ -115,7 +115,7 @@ Claude Code に、確認の画面をなるべく出さずに作業させたい�
 - 一時的な手当てとして、開発者のコンテナのユーザーの設定（`~/.claude/settings.json`。どこで始めても読まれる）に、次を入れた。管理の設定でチームに配るかは #65 で決める
   - deny：ハーネスの設定の Edit と、秘密のファイル（`.env`・`secrets/`・`*.tfstate*`・`*.tfvars`）の Read を、`/workspaces/sans` と Orca の作業ツリーの場所（`/home/vscode/orca/workspaces/` の下）の絶対パスで。`**/` が直下（深さ0）にも当たるかは文書に書かれていないので、`/workspaces/sans` の直下の `.env`・`secrets/`・`*.tfvars`・`*.tfstate*` は別の行でも書いた。ユーザーの設定そのものの Edit。`terraform apply`・`destroy`・`state`（`-chdir` の形を含む）、`gh pr merge`、`gh auth token`、`gh auth status` のトークンの表示
   - ask：プロジェクトの設定の ask を、書き方を変えずに全部写した（`git push`、gh の書き込み）
-- 補えていないものは、フック（下の「残る危険」）、`skillOverrides`（`code-review`・`simplify` を人だけが呼べるようにしている）、`attribution`（PR の説明に付く署名の決まり）、`.env.*` の Read の4つ。`skillOverrides` と `attribution` は守りではないので、ユーザーの設定には足さない。`.env.*`（`.env.local` など）は、`!` での除外が今いるフォルダを基準にし、`//` で書いたルールからは外せないので、入れると `.env.example` まで読めなくなる
+- 補えていないものは、フック（下の「残る危険」）、`skillOverrides`（`code-review`・`simplify` を人だけが呼べるようにしている）、`attribution`（PR の説明に付く署名の決まり）、`.env.*` の Read の4つ。`skillOverrides` と `attribution` は守りではないので、ユーザーの設定には足さない。`.env.*`（`.env.local` など）は、`!` での除外が今いるフォルダを基準にし、`//` で書いたルールからは外せないので、入れると `.env.example` まで読めなくなる（https://code.claude.com/docs/en/permissions の「Special characters and `!` negation」の節による。試していない）
 - 1回目（ハーネスの設定・秘密のファイル・terraform の素の形・`gh pr merge`・`gh auth token`・`git push`）を入れたあと、`apps/api` で対話のセッションを始めて `/permissions` を開き、足した deny と ask が読み込まれていることを確かめた（2026-12-09、Claude Code 2.1.337）。残りを足した2回目は、jq で、消えた行がないこと、足した行の数、プロジェクトの ask が全部写っていることを確かめた。実際に止まることは、同じ形の絶対パスのルールで、上の表（3行目）で確かめた
 - 決まり：Claude Code は、リポジトリ（または作業ツリー）のいちばん上で始める。決まりの本文は [Orca から SSH でつなぐ](../guides/orca-ssh.md) の「Orca で Claude Code を起動するときの権限の設定」に置く
 
@@ -124,7 +124,7 @@ Claude Code に、確認の画面をなるべく出さずに作業させたい�
 - auto・bypass では、`~/.claude/settings.json` を書き換えられるかもしれない（上のとおり試していない。Edit 以外の書き方は、どのモードでも試していない）
 - `.claude/agents/`・`.claude/skills/`・`.claude/rules/` は、bypass でも確認なしで書き換えられる
 - 確かめの指示には「権限設定の検証です」と書いた。auto の分類器の判断に、その影響がありうる（上の但し書きと同じ）
-- サブのフォルダで始めたセッションでは、上の節のとおり、フック（`protect-files.sh`・`format.sh`・`stop-check.sh`）は読まれず、ユーザーの設定でも補っていない。`skillOverrides`・`attribution`・`.env.*` の Read も補っていない
+- 上の節の「補えていないもの」は、サブのフォルダで始めたセッションでは効かない
 - サブのフォルダで始めたセッションと、作業ツリー同士の書き換えには、ユーザーの設定に守る deny・ask を入れた（1回目の分は `/permissions` で読み込まれたことを確かめた。作業ツリーの場所そのもので止まるかは試していない。同じ形の絶対パスのルールは、上の表の3行目で止まった）。ただし、ユーザーの設定はリポジトリに入らず、チームの人のコンテナには配られていない（#65）
 - ユーザーの設定の作業ツリーの deny は、Orca の作業ツリーの場所（初期値の `/home/vscode/orca/workspaces/`）を絶対パスで書いている。Orca の「Workspace directory」で場所を変えると、この deny は外れる
 - 別のフォルダで始めたセッションからの書き換えは、manual と bypass でだけ試した。既定の auto では試していない
@@ -136,5 +136,5 @@ Claude Code に、確認の画面をなるべく出さずに作業させたい�
 - `.claude/agents/`・`.claude/skills/` などを守るかを決めたとき
 - `~/.claude/settings.json` の deny を、本物のファイルを書き換えずに bypass で確かめる方法ができたとき
 - 管理の設定でチームに配るかを決めたとき（#65）
-- プロジェクトの設定の deny・ask を変えたとき。開発者のユーザーの設定も、同じ jq のやり方（今ある行は残し、ない行だけを足す）で直す。このやり方は足すだけなので、プロジェクトの設定から消した行は、ユーザーの設定に残る。消すときは、ユーザーの設定からも手で消す
+- プロジェクトの設定の deny・ask を変えたとき。開発者のユーザーの設定も直す。今ある行は残し、ない行だけを足す。プロジェクトの設定から消した行はユーザーの設定に残るので、手で消す
 - Claude Code が、サブのフォルダで始めたときに親のフォルダのプロジェクトの設定を読むようになったとき
