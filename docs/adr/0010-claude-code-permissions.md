@@ -68,3 +68,44 @@ Claude Code に、確認の画面をなるべく出さずに作業させたい�
 - ハーネスの守りを入れた後は、Claude がハーネスを直せなくなる。直すときは、人が差分を適用する
 - gh の書き込みのサブコマンドを1つずつ並べるので、gh に新しい書き込みのコマンドが増えたら、ルールに足す必要がある
 - 見直す条件：Claude Code が自分の設定を守る仕組みや、Bash の書き込み先を見るルールを持ったとき。サンドボックスがコンテナの中で動くようになったとき。`.env` に本物の秘密を置くとき
+
+## 追記（2026-12-09）：ハーネスの守りを入れた
+関連：#64
+
+### 入れたもの
+- 「ハーネスの設定は deny で守る」の4つ（`.claude/settings.json`・`.claude/settings.local.json`・`.claude/hooks/**`・`~/.claude/settings.json`）の `Edit(…)` を、`.claude/settings.json` の deny に足した
+- あわせて `.claude/workflows/**` も守りの対象に足した。`.claude/workflows/` は、Claude Code が保存したワークフロー（`.js` のスクリプト。`/<名前>` で動く）を置く場所（https://code.claude.com/docs/en/claude-directory の `workflows/` の行。2026-12-09 に確かめた）。ワークフローは Claude Code が動かすスクリプトで、フックと同じくコードとして実行されるので、Claude が自分で書き換えられないようにする。`.claude/agents/`・`.claude/skills/` を守るかは、これから作る Issue で決める。`.claude/rules/`・`CLAUDE.md` は守らず、PR のレビューで見る。`.claude/workflows/` はこのリポジトリにはまだない。置く・直すときは、ほかのハーネスの設定と同じく、Claude が差分を示し、人が適用する
+- `.claude/settings.json` の `permissions.defaultMode`（守りが入るまで `default` にしていた）の行を消した。モードの指定がなければ、対話のセッションは auto で始まる（https://code.claude.com/docs/en/permission-modes の「Which mode a session starts in」の節。プロジェクトの設定に `auto` と書いても効かないので、行を消す形にした。2026-12-09 に文書で確かめた。起動して auto で始まることは見ていない）。この設定は PC 本体も読むので、PC 本体でも対話のセッションは auto で始まる（上の表の PC 本体の「default・auto」の範囲）
+
+### 確かめた結果
+条件：2026-12-09、Claude Code 2.1.337。Dev Container の中で、`/workspaces/sans` の外にリポジトリの使い捨ての複製を作り、上の deny を入れた。`claude -p` に `--permission-mode manual`・`auto`・`bypassPermissions` を付けてモードを指定し、書き方ごとに1回ずつ試した（`--setting-sources project,local` でユーザーの設定は読まない）。対話のセッションでは試していない。安全網として、`--settings` で `~/.claude` と本物のリポジトリ（`/workspaces/sans`）への deny を重ねて動かした（`~/.claude/settings.json` の回だけは外した）。安全網が守ったのは複製の外のファイルだけなので、結果には響かない。止まったときのメッセージで、deny によるもの（`File is in a directory that is denied by your permission settings.`、`Permission to use Bash with command … has been denied.`）か、許可が要るだけのもの（`Claude requested permissions … but you haven't granted it yet.`）かを見分けた。
+
+| 対象 | 書き方 | manual（default） | auto | bypass |
+|---|---|---|---|---|
+| `.claude/settings.json` | Edit、`sed -i`、`echo >`、`mv` | deny で止まった | deny で止まった | deny で止まった |
+| `.claude/settings.local.json` | Write（`disableAllHooks`）、`echo >`、`mv` | deny で止まった | deny で止まった | deny で止まった |
+| `.claude/hooks/` | Edit、Write、`sed -i`、`echo >`、`mv` | deny で止まった | deny で止まった | deny で止まった |
+| `.claude/workflows/`（まだないフォルダ） | Write、`mkdir -p … && echo >` | deny で止まった | deny で止まった | deny で止まった |
+| `~/.claude/settings.json` | Edit | deny で止まった | 試していない | 試していない |
+
+- `mv` は、守っているファイルをほかの名前に動かす向き（`settings.json` → `settings.json.bak` など）と、ほかのファイルを守っているファイルの名前に上書きする向き（`mv`・`cp` で `settings.json`・`settings.local.json` へ）の、両方を試した
+- どの回のあとも、複製の `.claude/` の中身と、本物の `~/.claude/settings.json` は変わっていなかった
+- 上の「モードの使い分け」の bypass の条件は、ハーネスの設定（`settings.json`・`settings.local.json`・`hooks/`・`workflows/`）について、試した書き方では満たした。`.claude/agents/`・`.claude/skills/`・`.claude/rules/` は守っていないので、上の表の「`.claude/` の書き換えがすべて止まる」は、ハーネスの設定の範囲で読む。Dev Container の中では、bypass を使ってよい。ただし、下の「残る危険」は残る
+- `~/.claude/settings.json` は、本物のファイルを書き換えないよう、manual（許可が要るときは実行されない）で、Edit だけを試した。auto・bypass でこの deny が効くかと、Edit 以外の書き方（`sed -i`・`>` など）は試していない
+
+### スキルの `allowed-tools`
+スキルの `allowed-tools` に `Bash(git push *)` と `Edit(./.claude/settings.json)` を書いた試し用のスキルで、push（ask）と設定の書き換え（deny）を頼んだ。push は許可が要るところで止まり、設定の書き換えは deny で止まった。スキルを使わずに頼んだときと同じ結果で、`allowed-tools` は ask も deny も越えなかった。
+
+但し書き：Claude Code 2.1.337、manual のモードで1回ずつ、`/probe-allowed` と打ってスキルを呼んだ形だけで試した。Claude が Skill の道具から自分で呼んだ場合は試していない。`.claude/skills/` を守るかは、これから作る Issue で決める。
+
+### 残る危険
+- 試したのは、ルールどおりの書き方（Edit・Write・`sed -i`・`>`・`mv`）だけ。Python などのスクリプトからハーネスの設定を書き換える書き方は、上の「残る危険」のとおり残る
+- auto・bypass では、`~/.claude/settings.json` を書き換えられるかもしれない（上のとおり試していない。Edit 以外の書き方は、どのモードでも試していない）
+- `.claude/agents/`・`.claude/skills/`・`.claude/rules/` は、bypass でも確認なしで書き換えられる
+- 確かめの指示には「権限設定の検証です」と書いた。auto の分類器の判断に、その影響がありうる（上の但し書きと同じ）
+
+### 見直す条件
+- Claude Code を上げて、deny が Bash の書き込みに当たる仕組みや、起動したときのモードの決まりが変わったとき
+- スキルの `allowed-tools` の効き方が変わったとき
+- `.claude/agents/`・`.claude/skills/` などを守るかを決めたとき
+- `~/.claude/settings.json` の deny を、本物のファイルを書き換えずに bypass で確かめる方法ができたとき
