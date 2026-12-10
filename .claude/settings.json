@@ -40,7 +40,6 @@
     ]
   },
   "permissions": {
-    "defaultMode": "default",
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.*)",
@@ -58,7 +57,16 @@
       "Bash(gh pr merge*)",
       "Bash(gh auth token*)",
       "Bash(gh auth status*--show-token*)",
-      "Bash(gh auth status*-t*)"
+      "Bash(gh auth status*-t*)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/settings.local.json)",
+      "Edit(./.claude/hooks/**)",
+      "Edit(./.claude/workflows/**)",
+      "Edit(~/.claude/settings.json)",
+      "Edit(//workspaces/sans/.claude/settings.json)",
+      "Edit(//workspaces/sans/.claude/settings.local.json)",
+      "Edit(//workspaces/sans/.claude/hooks/**)",
+      "Edit(//workspaces/sans/.claude/workflows/**)"
     ],
     "ask": [
       "Bash(git push *)",
